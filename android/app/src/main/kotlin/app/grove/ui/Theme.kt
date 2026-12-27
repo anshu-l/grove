@@ -1,6 +1,9 @@
 package app.grove.ui
 
+import android.app.Activity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -17,10 +20,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.core.view.WindowCompat
-import android.app.Activity
+import app.grove.core.TaskColor
+import app.grove.core.title
 import app.grove.data.Appearance
+import app.grove.sync.line
 
 /** The tokens of SPEC section 2. Accent is the one main action; attention is overdue, high priority and delete. */
 @Immutable
@@ -34,15 +38,30 @@ data class Tokens(
     val onAccent: Color,
     val accentSoft: Color,
     val attention: Color,
-)
+    val red: Color,
+    val orange: Color,
+    val blue: Color,
+    val green: Color,
+) {
+    /** The colour a person gave a task. Drawn as shapes, not as text. */
+    fun of(c: TaskColor?): Color? = when (c) {
+        null -> null
+        TaskColor.Red -> red
+        TaskColor.Orange -> orange
+        TaskColor.Blue -> blue
+        TaskColor.Green -> green
+    }
+}
 
 val Light = Tokens(
     Color(0xFFF6F5F0), Color(0xFFFFFFFF), Color(0xFF17211C), Color(0xFF4F5E56), Color(0xFFDDE3DE),
     Color(0xFF1A6650), Color(0xFFFFFFFF), Color(0xFFDFF0E8), Color(0xFFA03F0E),
+    Color(0xFFC8372D), Color(0xFFC77A14), Color(0xFF2F6FB5), Color(0xFF5B9636),
 )
 val Dark = Tokens(
     Color(0xFF111714), Color(0xFF1C2521), Color(0xFFEEF4F0), Color(0xFFA6B5AC), Color(0xFF2E3A34),
     Color(0xFF6FC3A0), Color(0xFF0E1A15), Color(0xFF1F3B30), Color(0xFFF2A67E),
+    Color(0xFFF07F76), Color(0xFFEDB25E), Color(0xFF82B4E8), Color(0xFF9CCB74),
 )
 
 private val LocalTokens = staticCompositionLocalOf { Light }
@@ -60,6 +79,7 @@ object Type {
     val strong = body.copy(fontWeight = FontWeight.Medium)
     val small = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
     val label = small.copy(fontWeight = FontWeight.Medium)
+    val tiny = TextStyle(fontSize = 11.sp, lineHeight = 14.sp, fontFeatureSettings = "tnum")
     val time = TextStyle(fontSize = 14.sp, lineHeight = 22.sp, fontFeatureSettings = "tnum")
     val clock = TextStyle(fontSize = 60.sp, lineHeight = 68.sp, fontWeight = FontWeight.Light, fontFeatureSettings = "tnum")
 }

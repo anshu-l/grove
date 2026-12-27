@@ -142,11 +142,5 @@ fun heatmap(all: List<Completed>, year: Int, today: LocalDate): YearView {
 }
 
 /** The home-screen widgets: the Deadlines list without the lists hidden from widgets. */
-fun Snapshot.widgetList(now: LocalDateTime, limit: Int, h24: Boolean): WidgetView {
-    val today = now.toLocalDate()
-    val all = deadlines().filter { list(it.list)?.hidden != true }
-    val shown = all.take(limit)
-    val rows = shown.map { WidgetRow(it.id, it.title, it.due?.let { d -> dueText(d, today, h24) } ?: "", passed(it.deadline, now), it.color) }
-    val onlyToday = shown.isNotEmpty() && shown.all { t -> t.due?.let(::dateOf) == today }
-    return WidgetView(if (onlyToday) "Due today" else "Deadlines", rows, all.size - shown.size)
-}
+fun Snapshot.widgetList(now: LocalDateTime, limit: Int, h24: Boolean): WidgetView =
+    deadlines().filter { list(it.list)?.hidden != true }.asWidget(now, limit, h24)

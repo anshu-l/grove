@@ -8,6 +8,10 @@
     <color name="accent">#6FC3A0</color>
     <color name="on_accent">#0E1A15</color>
     <color name="attention">#F2A67E</color>
+    <color name="task_red">#F07F76</color>
+    <color name="task_orange">#EDB25E</color>
+    <color name="task_blue">#82B4E8</color>
+    <color name="task_green">#9CCB74</color>
     <!-- 84% over a white wallpaper keeps every text colour at 4.5:1. -->
     <color name="glass">#D60F1714</color>
     <color name="hairline">#33FFFFFF</color>

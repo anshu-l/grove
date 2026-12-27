@@ -18,10 +18,11 @@ import app.grove.R
 import app.grove.alerts.ActionReceiver
 import app.grove.async
 import app.grove.core.Snapshot
+import app.grove.core.TaskColor
 import app.grove.core.WidgetRow
 import app.grove.core.complete
 import app.grove.core.reopen
-import app.grove.core.widget
+import app.grove.core.widgetList
 import app.grove.data.Repo
 import app.grove.data.Settings
 import app.grove.grove
@@ -119,7 +120,7 @@ class Widgets(private val ctx: Context, private val repo: Repo, private val sett
         val done = justDone.toSet()
         val listed = if (done.isEmpty()) snap else
             Snapshot(snap.records.mapValues { (id, r) -> if (id in done) r.copy(f = r.f - "done") else r })
-        val view = listed.widget(LocalDateTime.now(), WidgetKind.Large.limit, DateFormat.is24HourFormat(ctx))
+        val view = listed.widgetList(LocalDateTime.now(), WidgetKind.Large.limit, DateFormat.is24HourFormat(ctx))
         val p = settings.now
         // Being away from the Mac for some hours is normal and not worth a word.
         val offline = repo.pair.value != null && p.lastSync > 0 && System.currentTimeMillis() - p.lastSync > STALE_MS
@@ -149,8 +150,16 @@ class Widgets(private val ctx: Context, private val repo: Repo, private val sett
     private fun row(kind: WidgetKind, row: WidgetRow, done: Boolean) = RemoteViews(ctx.packageName, kind.layout).apply {
         val full = if (row.overdue) "Overdue ${row.time}" else row.time
         // At a very large text size the title needs the room: "Overdue", "Mon". The app tells the rest.
-        val time = if (ctx.resources.configuration.fontScale >= 1.5f && full[0].isLetter()) full.substringBefore(' ') else full
+        val time = if (ctx.resources.configuration.fontScale >= 1.5f && full.firstOrNull()?.isLetter() == true) full.substringBefore(' ') else full
         setTextViewText(R.id.title, row.title)
+        setContentDescription(R.id.title, row.color?.let { "${row.title}, ${it.label}" } ?: row.title)
+        setInt(R.id.row, "setBackgroundResource", when (row.color) {
+            null -> 0
+            TaskColor.Red -> R.drawable.bar_red
+            TaskColor.Orange -> R.drawable.bar_orange
+            TaskColor.Blue -> R.drawable.bar_blue
+            TaskColor.Green -> R.drawable.bar_green
+        })
         for (id in listOf(R.id.time, R.id.time_late)) {
             setTextViewText(id, time)
             setContentDescription(id, full)

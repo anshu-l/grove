@@ -9,6 +9,10 @@
     <color name="accent">#1A6650</color>
     <color name="on_accent">#FFFFFF</color>
     <color name="attention">#A03F0E</color>
+    <color name="task_red">#C8372D</color>
+    <color name="task_orange">#C77A14</color>
+    <color name="task_blue">#2F6FB5</color>
+    <color name="task_green">#5B9636</color>
     <!-- One even tint. 86% is the least that keeps every text colour at 4.5:1 over a black wallpaper. -->
     <color name="glass">#DBFFFFFF</color>
     <color name="hairline">#99FFFFFF</color>

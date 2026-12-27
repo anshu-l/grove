@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
@@ -16,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -33,9 +35,14 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import app.grove.R
 import app.grove.core.Edit
 import app.grove.core.Record
+import app.grove.core.Reminder
+import app.grove.core.Repeat
 import app.grove.core.STEP
 import app.grove.core.Snapshot
+import app.grove.core.TASK
+import app.grove.core.add
 import app.grove.core.addList
+import app.grove.core.color
 import app.grove.core.dateOf
 import app.grove.core.deadline
 import app.grove.core.delete
@@ -55,14 +62,17 @@ import app.grove.core.reminderText
 import app.grove.core.reminders
 import app.grove.core.repeat
 import app.grove.core.repeatText
+import app.grove.core.series
 import app.grove.core.start
 import app.grove.core.stepDone
 import app.grove.core.title
+import app.grove.core.today
 import app.grove.core.utc
 import app.grove.core.whenWords
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
@@ -108,6 +118,11 @@ fun DetailsScreen(id: String) {
             ValueRow("Duration", t.duration?.let(::minutesText) ?: "None", { picker = Picker.Duration })
             val late = passed(t.deadline, now) && t.done == null
             ValueRow("Deadline", t.deadline?.let { whenWords(it, today, h24) } ?: "None", { picker = Picker.Deadline }, about = if (late) "Overdue" else null)
+            FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+                Text("Colour", color = tokens.ink, style = Type.body)
+                // Like ticking, this never asks about later occurrences: they simply take it over.
+                Swatches(t.color, Modifier.outdent(), none = true) { ui.save(listOf(Edit(id, TASK, mapOf("color" to json(it?.key))))) }
+            }
             ValueRow("List", s.list(t.list)?.name ?: "None", { picker = Picker.List })
             Line()
             Steps(s, t)

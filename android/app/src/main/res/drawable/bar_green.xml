@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Behind a widget row: the colour of its task, left of the text. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="3dp"
+        android:height="16dp"
+        android:gravity="start|center_vertical"
+        android:start="8dp">
+        <shape>
+            <corners android:radius="1.5dp" />
+            <solid android:color="@color/task_green" />
+        </shape>
+    </item>
+</layer-list>

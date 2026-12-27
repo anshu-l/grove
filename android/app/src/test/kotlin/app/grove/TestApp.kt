@@ -69,7 +69,7 @@ fun GroveApp.seed() = runBlocking {
     repo.apply(
         listOf(
             list("college", "College", 1), list("home", "Home", 2),
-            task("report", "Submit the deep learning report", "start" to json("${d}T11:00"), "duration" to json(90), "deadline" to json("${d}T18:00"), "prio" to json(1), "list" to json("college"), "notes" to json("Results table first, then the discussion."), "reminders" to json(listOf(Reminder("start", 10), Reminder("deadline", 60)))),
+            task("report", "Submit the deep learning report", "start" to json("${d}T11:00"), "duration" to json(90), "deadline" to json("${d}T18:00"), "prio" to json(1), "color" to json("red"), "list" to json("college"), "notes" to json("Results table first, then the discussion."), "reminders" to json(listOf(Reminder("start", 10), Reminder("deadline", 60)))),
             Edit("report/a", STEP, mapOf("task" to json("report"), "title" to json("Check the results table"), "rank" to json(1), "done" to json(utc(Instant.now())))),
             Edit("report/b", STEP, mapOf("task" to json("report"), "title" to json("Write the discussion"), "rank" to json(2))),
             Edit("report/c", STEP, mapOf("task" to json("report"), "title" to json("Export as PDF"), "rank" to json(3))),
@@ -81,12 +81,26 @@ fun GroveApp.seed() = runBlocking {
             task("library", "Return the library books", "deadline" to json("${d.minusDays(2)}"), "list" to json("college")),
             task("desk", "Tidy the desk", "start" to json("${d.minusDays(1)}")),
             task("viva", "Prepare for the viva", "deadline" to json("${d.plusDays(1)}T10:00"), "prio" to json(1), "list" to json("college")),
-            task("bill", "Electricity bill", "deadline" to json("${d.plusDays(3)}"), "list" to json("home")),
-            task("ticket", "Book the train tickets home for the holidays", "deadline" to json("${d.plusDays(4)}T09:30")),
+            task("bill", "Electricity bill", "color" to json("orange"), "deadline" to json("${d.plusDays(3)}"), "list" to json("home")),
+            task("ticket", "Book the train tickets home for the holidays", "color" to json("blue"), "deadline" to json("${d.plusDays(4)}T09:30")),
             task("passport", "Renew passport", "deadline" to json("${d.plusDays(16)}")),
             task("slides", "Slides for the seminar", "deadline" to json("${d.plusDays(9)}"), "list" to json("college")),
             task("idea", "Learn to make sourdough"),
             task("email", "Email the supervisor", "done" to json(utc(Instant.now()))),
-        ),
+        ) + history(d),
     )
+}
+
+/** A year with good weeks, bad weeks and a holiday; the same on every run. */
+private fun history(today: LocalDate): List<Edit> {
+    val dice = java.util.Random(7)
+    val names = listOf("Problem set", "Lab report", "Call home", "Gym", "Groceries", "Read a paper", "Club meeting", "Laundry")
+    return (1..340).flatMap { back ->
+        val d = today.minusDays(back.toLong())
+        val busy = if (back in 150..178) 0.0 else if (d.dayOfWeek.value > 5) 1.0 else 2.4
+        (0 until (dice.nextDouble() * dice.nextDouble() * busy * 3).toInt()).map { n ->
+            val due = if (dice.nextInt(3) > 0) json("${d.plusDays(dice.nextInt(4) - 1L)}") else kotlinx.serialization.json.JsonNull
+            Edit("past-$back-$n", TASK, mapOf("title" to json(names[dice.nextInt(names.size)]), "deadline" to due, "done" to json(utc(d.atTime(9 + n, 0).atZone(java.time.ZoneId.systemDefault()).toInstant()))))
+        }
+    }
 }

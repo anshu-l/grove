@@ -184,7 +184,7 @@ private fun Screens(nav: NavHostController, start: String) = NavHost(
     popExitTransition = { fadeOut(tween(160)) + slideOutHorizontally(tween(200)) { it / 8 } },
 ) {
     composable(Routes.WELCOME) { WelcomeScreen() }
-    composable(Routes.TODAY) { TodayScreen() }
+    composable(Routes.TODAY) { HomeScreen() }
     composable(Routes.MORE) { MoreScreen() }
     composable(Routes.VOICE) { VoiceScreen() }
     composable(Routes.SEARCH) { SearchScreen() }

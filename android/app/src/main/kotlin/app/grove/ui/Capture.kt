@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -24,6 +25,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,24 +36,41 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import app.grove.R
-import app.grove.core.name
 import app.grove.core.Draft
 import app.grove.core.Parsed
 import app.grove.core.Span
+import app.grove.core.TaskColor
 import app.grove.core.add
+import app.grove.core.alerts
+import app.grove.core.color
+import app.grove.core.dateOf
+import app.grove.core.deadline
+import app.grove.core.duration
+import app.grove.core.filter
+import app.grove.core.list
 import app.grove.core.minutesText
+import app.grove.core.name
 import app.grove.core.parse
+import app.grove.core.repeat
 import app.grove.core.repeatText
+import app.grove.core.shortDate
 import app.grove.core.timeOf
+import app.grove.core.title
+import app.grove.core.today
 import app.grove.core.whenWords
-import androidx.lifecycle.compose.LifecycleStartEffect
+import app.grove.sync.line
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** What is being typed, what was understood, and what the person corrected. */
@@ -66,13 +85,33 @@ class Capture {
     /** A start or deadline picked by hand; null in the map means "none". */
     private val picked = mutableStateMapOf<String, String?>()
 
-    val parsed: Parsed get() = parse(text, Instant.now(), ZoneId.systemDefault(), ignored.map { (at, words) -> at until at + words.length })
+    var color by mutableStateOf<TaskColor?>(null)
+
+    /** The day being looked at. A task whose words name no day gets this one as its deadline. */
+    var day by mutableStateOf<LocalDate?>(null)
+
+    private fun read(now: Instant) = parse(text, now, ZoneId.systemDefault(), ignored.map { (at, words) -> at until at + words.length })
+
+    val parsed: Parsed
+        get() {
+            val p = read(Instant.now())
+            val day = day ?: return p
+            if (p.start == null && p.deadline == null) return p
+            // "6 pm" means that day at six. A time without a day moves on to the next one when it has passed; "tomorrow" does not.
+            val zone = ZoneId.systemDefault()
+            val early = read(day.atStartOfDay(zone).toInstant())
+            val late = read(day.atTime(23, 58).atZone(zone).toInstant())
+            fun free(a: String?, b: String?) = a != null && b != null && dateOf(a) == day && dateOf(b) == day.plusDays(1)
+            return if (free(early.start, late.start) || free(early.deadline, late.deadline)) early else p
+        }
 
     val draft: Draft
         get() = parsed.draft().let { d ->
+            val free = d.start == null && d.deadline == null && d.repeat == null && picked.isEmpty()
             d.copy(
                 start = if ("start" in picked) picked["start"] else d.start,
-                deadline = if ("deadline" in picked) picked["deadline"] else d.deadline,
+                deadline = if ("deadline" in picked) picked["deadline"] else if (free) day?.toString() else d.deadline,
+                color = color,
             )
         }
 
@@ -85,7 +124,10 @@ class Capture {
         ignored.clear()
         ignored += kept
         text = new
-        if (new.isBlank()) picked.clear()
+        if (new.isBlank()) {
+            picked.clear()
+            color = null
+        }
     }
 
     fun remove(span: Span) {
@@ -107,14 +149,23 @@ class Capture {
     fun clear() {
         ignored.clear()
         picked.clear()
+        color = null
         text = ""
     }
 }
 
+/** [day] is where a task goes that names no day itself; [bottom] when nothing below keeps clear of the screen's edge. */
 @Composable
-fun CaptureBar() {
+fun CaptureBar(day: LocalDate?, today: LocalDate, focus: FocusRequester, bottom: Boolean) {
     val ui = ui
     val capture = ui.app.capture
+    SideEffect { capture.day = day }
+    val hint = when (day) {
+        null -> "Add a task"
+        today -> "Add for today"
+        today.plusDays(1) -> "Add for tomorrow"
+        else -> "Add on ${shortDate(day, today)}"
+    }
     LifecycleStartEffect(Unit) { onStopOrDispose { ui.app.settings.update { it.copy(typed = capture.text) } } }
     val save = rememberAdd()
     val send = {
@@ -126,7 +177,7 @@ fun CaptureBar() {
     Column(
         Modifier.fillMaxWidth().background(tokens.background)
             // Whichever is taller: the keyboard or the gesture bar. The field is never covered.
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(if (bottom) WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom else WindowInsetsSides.Horizontal))
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -136,7 +187,7 @@ fun CaptureBar() {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Field(
-                capture.text, capture::type, "Add a task", Modifier.weight(1f), singleLine = true,
+                capture.text, capture::type, hint, Modifier.weight(1f).focusRequester(focus), singleLine = true,
                 options = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 actions = KeyboardActions(onDone = { send() }),
             )
@@ -186,6 +237,7 @@ private fun Chips(capture: Capture) {
                 }
             }
         }
+        Swatches(draft.color) { capture.color = it }
     }
     editing?.let { kind ->
         val value = if (kind == "start") draft.start else draft.deadline

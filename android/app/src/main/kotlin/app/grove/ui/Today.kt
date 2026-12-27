@@ -2,28 +2,29 @@ package app.grove.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -32,78 +33,71 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.grove.R
 import app.grove.core.Record
 import app.grove.core.Snapshot
 import app.grove.core.TodayRow
+import app.grove.core.color
 import app.grove.core.deadline
+import app.grove.core.due
+import app.grove.core.filter
 import app.grove.core.longDate
 import app.grove.core.minutesText
 import app.grove.core.moveToToday
 import app.grove.core.passed
+import app.grove.core.taskId
 import app.grove.core.timeText
 import app.grove.core.today
+import app.grove.sync.line
 import java.time.LocalDateTime
 import java.time.ZoneId
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
+/** The plan for today, and the first view of Tasks. */
 @Composable
-fun TodayScreen() {
+fun TodayList(s: Snapshot, now: LocalDateTime, padding: PaddingValues, filters: @Composable () -> Unit) {
     val ui = ui
-    val snap by ui.app.repo.snapshot.collectAsState()
     val prefs by ui.app.settings.prefs.collectAsState()
-    val now by rememberNow()
     val h24 = h24()
-    Scaffold(
-        bottomBar = { CaptureBar() },
-        snackbarHost = { UndoHost() },
-        contentWindowInsets = WindowInsets.safeDrawing,
-        containerColor = tokens.background,
-    ) { padding ->
-        val s = snap
-        val view = remember(s, now) { s?.today(now, ZoneId.systemDefault()) }
-        // The task with a running timer is what is happening now, whatever the plan says.
-        val timed = prefs.timer?.taskId?.takeIf { id -> s?.open?.any { it.id == id } == true }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, horizontalAlignment = Alignment.CenterHorizontally) {
-            item(key = "head") { Head(now) }
-            if (s == null || view == null) {
-                item(key = "loading") { Empty("Loading your tasks") }
-                return@LazyColumn
+    val view = remember(s, now) { s.today(now, ZoneId.systemDefault()) }
+    // The task with a running timer is what is happening now, whatever the plan says.
+    val timed = prefs.timer?.taskId?.takeIf { id -> s.open.any { it.id == id } }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, horizontalAlignment = Alignment.CenterHorizontally) {
+        item(key = "head") { Head("Today", longDate(now.toLocalDate())) }
+        item(key = "filters") { filters() }
+        if (prefs.damaged) item(key = "damaged") {
+            Column(Modifier.page().padding(horizontal = 20.dp, vertical = 8.dp)) {
+                Text("The task file on this phone was damaged. It was set aside and a new one was started. Pair with your Mac again, or import an export, to get your tasks back.", color = tokens.attention, style = Type.body)
+                QuietButton("OK", { ui.app.settings.update { it.copy(damaged = false) } }, Modifier.outdent())
             }
-            if (prefs.damaged) item(key = "damaged") {
-                Column(Modifier.page().padding(horizontal = 20.dp, vertical = 8.dp)) {
-                    Text("The task file on this phone was damaged. It was set aside and a new one was started. Pair with your Mac again, or import an export, to get your tasks back.", color = tokens.attention, style = Type.body)
-                    QuietButton("OK", { ui.app.settings.update { it.copy(damaged = false) } }, Modifier.outdent())
-                }
-            }
-            if (view.overdue.isNotEmpty()) item(key = "late") { Late(view.overdue, now) }
-            val focus = timed ?: view.next
-            val row = (view.timed + view.anytime).firstOrNull { it.task.id == focus }
-            val task = row?.task ?: s.task(focus.orEmpty())
-            if (task != null) item(key = "next") { NextCard(s, task, row, now, h24, running = timed != null, Modifier.animateItem()) }
-            items(view.timed.filter { it.task.id != focus }, key = { it.task.id }) { r ->
-                Column(Modifier.animateItem().page().padding(start = 8.dp, end = 20.dp)) {
-                    r.free?.let { Free(it) }
-                    TaskRow(r.task, s.rowText(r, now, h24), r.timeWords(h24), r.overdue)
-                }
-            }
-            val rest = view.anytime.filter { it.task.id != focus }
-            if (rest.isNotEmpty()) {
-                item(key = "any") { Section("Any time", Modifier.page().padding(horizontal = 20.dp)) }
-                items(rest, key = { it.task.id }) { r ->
-                    TaskRow(r.task, s.rowText(r, now, h24), null, r.overdue, Modifier.animateItem().page().padding(start = 8.dp, end = 20.dp))
-                }
-            }
-            if (view.isEmpty && task == null) item(key = "empty") {
-                if (view.allDone) Empty("All done for today", "Everything planned for today is finished.")
-                else Empty("Nothing planned", "Add a task below, or say it.")
-            }
-            item(key = "end") { Box(Modifier.size(24.dp)) }
         }
+        if (view.overdue.isNotEmpty()) item(key = "late") { Late(view.overdue, now) }
+        val focus = timed ?: view.next
+        val row = (view.timed + view.anytime).firstOrNull { it.task.id == focus }
+        val task = row?.task ?: s.task(focus.orEmpty())
+        if (task != null) item(key = "next") { NextCard(s, task, row, now, h24, running = timed != null, Modifier.animateItem()) }
+        items(view.timed.filter { it.task.id != focus }, key = { it.task.id }) { r ->
+            Column(Modifier.animateItem().page().padding(start = 8.dp, end = 20.dp)) {
+                r.free?.let { Free(it) }
+                TaskRow(r.task, s.rowText(r, now, h24), r.timeWords(h24), r.overdue)
+            }
+        }
+        val rest = view.anytime.filter { it.task.id != focus }
+        if (rest.isNotEmpty()) {
+            item(key = "any") { Section("Any time", Modifier.page().padding(horizontal = 20.dp)) }
+            items(rest, key = { it.task.id }) { r ->
+                TaskRow(r.task, s.rowText(r, now, h24), null, r.overdue, Modifier.animateItem().page().padding(start = 8.dp, end = 20.dp))
+            }
+        }
+        if (view.isEmpty && task == null) item(key = "empty") {
+            if (view.allDone) Empty("All done for today", "Everything planned for today is finished.")
+            else Empty("Nothing planned", "Add a task below, or say it.")
+        }
+        item(key = "end") { Box(Modifier.size(24.dp)) }
     }
 }
 
@@ -115,18 +109,6 @@ private fun Snapshot.rowText(r: TodayRow, now: LocalDateTime, h24: Boolean): Str
 }
 
 private fun TodayRow.timeWords(h24: Boolean) = time?.let { (if (byDeadline) "due " else "") + timeText(it, h24) }
-
-@Composable
-private fun Head(now: LocalDateTime) {
-    val ui = ui
-    Row(Modifier.page().padding(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.Top) {
-        Column(Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }) {
-            Text("Today", color = tokens.ink, style = Type.title)
-            Text(longDate(now.toLocalDate()), color = tokens.muted, style = Type.body)
-        }
-        IconAction(R.drawable.ic_more, "More", { ui.go(Routes.MORE) })
-    }
-}
 
 @Composable
 private fun Late(tasks: List<Record>, now: LocalDateTime) {

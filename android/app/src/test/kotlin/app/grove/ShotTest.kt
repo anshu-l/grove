@@ -20,14 +20,23 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import app.grove.core.Draft
 import app.grove.core.PairLink
+import app.grove.core.longDate
 import app.grove.core.name
+import app.grove.core.start
+import app.grove.core.due
+import app.grove.core.deadlines
+import app.grove.core.deadline
+import app.grove.core.color
+import app.grove.core.TaskColor
+import androidx.compose.ui.test.performTouchInput
 import app.grove.core.parseAll
 import app.grove.core.template
 import app.grove.core.title
-import app.grove.core.widget
+import app.grove.core.widgetList
 import app.grove.data.Appearance
 import app.grove.data.Settings
 import app.grove.ui.App
+import app.grove.ui.Capture
 import app.grove.ui.GroveTheme
 import app.grove.ui.ListeningPage
 import app.grove.ui.ReviewPage
@@ -189,6 +198,96 @@ class ShotTest(private val look: String) {
         shoot("voice-review")
     }
 
+    private fun tap(label: String) {
+        compose.onNodeWithText(label, substring = true).performClick()
+        compose.waitForIdle()
+    }
+
+    private fun view(name: String, vararg taps: String) {
+        show(Routes.TODAY)
+        taps.forEach(::tap)
+        shoot(name)
+    }
+
+    @Test fun tasksAll() = view("tasks-all", "All  ")
+    @Test fun tasksWeek() = view("tasks-week", "Next week")
+    @Test fun calendar() = view("calendar", "Calendar")
+    @Test fun mine() = view("mine", "Mine")
+
+    @Test
+    fun tasksCompleted() {
+        show(Routes.TODAY)
+        compose.onNodeWithText("Completed").performScrollTo()
+        tap("Completed")
+        shoot("tasks-completed")
+    }
+
+    @Test
+    fun calendarLargeText() {
+        org.robolectric.RuntimeEnvironment.setFontScale(2f)
+        view("large-text-calendar", "Calendar")
+    }
+
+    @Test
+    fun mineLargeText() {
+        org.robolectric.RuntimeEnvironment.setFontScale(2f)
+        view("large-text-mine", "Mine")
+    }
+
+    private val rows get() = app.repo.snapshot.value!!.deadlines().map { it.id }
+
+    /** The row is held, carried over the others, and let go. */
+    @Test
+    fun dragging() {
+        show(Routes.TODAY)
+        tap("All  ")
+        val before = rows
+        val (from, to) = before.indexOf("fee") to 0
+        fun middle(title: String) = compose.onNodeWithText(title, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.center
+        val start = middle("Pay the hostel fee")
+        val up = middle("Return the library books").y - start.y - 20
+        compose.onRoot().performTouchInput { down(start) }
+        compose.mainClock.advanceTimeBy(700)
+        repeat(20) { compose.onRoot().performTouchInput { moveBy(androidx.compose.ui.geometry.Offset(0f, up / 20)) }; compose.waitForIdle() }
+        shoot("tasks-dragging")
+        compose.onRoot().performTouchInput { up() }
+        compose.waitUntil(5_000) { rows != before }
+        assertEquals(listOf("fee") + before.filter { it != "fee" }, rows)
+        assertTrue(from > to)
+        // Letting go is not a tap: the list is still there. And it can be undone.
+        tap("Undo")
+        compose.waitUntil(5_000) { rows == before }
+    }
+
+    @Test
+    fun colourAndDayOfANewTask() {
+        view("calendar", "Calendar")
+        val day = java.time.LocalDate.now().plusDays(2)
+        compose.onNodeWithContentDescription(longDate(day), substring = true).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Add on", substring = true).performTextInput("Call the bank 6pm")
+        compose.onNodeWithContentDescription("Red, urgent").performClick()
+        shoot("calendar-adding")
+        compose.onNodeWithContentDescription("Add task").performClick()
+        fun made() = app.repo.snapshot.value!!.open.firstOrNull { it.title == "Call the bank" }
+        compose.waitUntil(5_000) { made() != null }
+        assertEquals("${day}T18:00", made()!!.due)
+        assertEquals(TaskColor.Red, made()!!.color)
+    }
+
+    @Test
+    fun wordsDecideTheDay() {
+        val c = Capture()
+        val today = java.time.LocalDate.now()
+        c.day = today.plusDays(5)
+        fun due(text: String): String? { c.clear(); c.type(text); return c.draft.run { deadline ?: start } }
+        assertEquals("${today.plusDays(5)}", due("Buy paint"))
+        assertEquals("${today.plusDays(5)}T18:00", due("Buy paint 6pm"))
+        assertEquals("${today.plusDays(1)}", due("Buy paint tomorrow"))
+        assertEquals("${today.plusDays(1)}T18:00", due("Buy paint tomorrow 6pm"))
+        assertEquals("$today", due("Buy paint today"))
+    }
+
     private fun leave() = compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
 
     @Test
@@ -254,7 +353,7 @@ class ShotTest(private val look: String) {
         org.robolectric.RuntimeEnvironment.setQualifiers("+$night")
         val ctx = app
         val snap = runBlocking { app.repo.load() }
-        val view = snap.widget(LocalDateTime.now(), 7, false)
+        val view = snap.widgetList(LocalDateTime.now(), 7, false)
         val state = Widgets.State(view.heading, view.rows, view.more, setOf(view.rows[1].id), false, solid)
         val density = ctx.resources.displayMetrics.density
         fun px(dp: Int) = (dp * density).toInt()

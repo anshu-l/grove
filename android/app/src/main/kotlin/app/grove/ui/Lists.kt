@@ -1,7 +1,5 @@
 package app.grove.ui
 
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -14,50 +12,51 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
+import androidx.lifecycle.compose.LifecycleStartEffect
 import app.grove.R
 import app.grove.core.Edit
 import app.grove.core.LIST
 import app.grove.core.Record
 import app.grove.core.TASK
+import app.grove.core.add
 import app.grove.core.addList
+import app.grove.core.color
+import app.grove.core.drag
 import app.grove.core.hidden
 import app.grove.core.json
+import app.grove.core.list
 import app.grove.core.name
 import app.grove.core.newId
+import app.grove.core.order
 import app.grove.core.rank
 import app.grove.core.today
 import java.time.LocalDateTime
 import java.time.ZoneId
+import kotlinx.coroutines.flow.map
 
 @Composable
 fun ListsScreen() {
@@ -121,59 +120,31 @@ private fun ListEditor(l: Record, close: () -> Unit) {
 fun ReorderScreen() {
     val ui = ui
     val snap by ui.app.repo.snapshot.collectAsState()
-    val haptic = LocalHapticFeedback.current
     val state = rememberLazyListState()
     val stored = remember(snap) { snap?.today(LocalDateTime.now(), ZoneId.systemDefault())?.anytime?.map { it.task }.orEmpty() }
-    var order by remember { mutableStateOf(stored) }
-    var dragged by remember { mutableStateOf<String?>(null) }
-    var offset by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(stored) { if (dragged == null) order = stored }
-
-    fun swap(from: Int, to: Int) {
-        if (to !in order.indices) return
-        order = order.toMutableList().apply { add(to, removeAt(from)) }
-    }
-    fun save() = ui.save(order.mapIndexedNotNull { i, t -> if (t.rank == i + 1.0) null else Edit(t.id, TASK, mapOf("rank" to json(i + 1))) })
+    val byId = stored.associateBy { it.id }
+    val drag = rememberDrag(state, stored.map { it.id })
+    fun save() = ui.save(drag.order.mapNotNull(byId::get).mapIndexedNotNull { i, t -> if (t.rank == i + 1.0) null else Edit(t.id, TASK, mapOf("rank" to json(i + 1))) })
 
     Screen("Reorder today", ui::back) { padding ->
         LazyColumn(Modifier.fillMaxSize(), state, padding, horizontalAlignment = Alignment.CenterHorizontally) {
             item(key = "about") {
-                if (order.isEmpty()) Empty("Nothing to reorder", "Tasks with a time are always in the order of the day.")
+                if (stored.isEmpty()) Empty("Nothing to reorder", "Tasks with a time are always in the order of the day.")
                 else Text("Drag the tasks that can happen any time.", Modifier.page().padding(horizontal = 20.dp, vertical = 8.dp), tokens.muted, style = Type.small)
             }
-            itemsIndexed(order, key = { _, t -> t.id }) { i, t ->
-                val lifted = dragged == t.id
+            items(drag.order.mapNotNull(byId::get), key = { it.id }) { t ->
                 Row(
-                    Modifier.then(if (lifted) Modifier.zIndex(1f).graphicsLayer { translationY = offset } else Modifier.animateItem())
-                        .page().background(if (lifted) tokens.surface else tokens.background, ControlShape).heightIn(min = 56.dp).padding(start = 20.dp, end = 8.dp)
-                        .semantics(mergeDescendants = true) {
-                            customActions = listOfNotNull(
-                                CustomAccessibilityAction("Move up") { swap(i, i - 1); save(); true }.takeIf { i > 0 },
-                                CustomAccessibilityAction("Move down") { swap(i, i + 1); save(); true }.takeIf { i < order.lastIndex },
-                            )
-                        },
+                    dragged(drag, t.id).page().background(if (drag.id == t.id) tokens.surface else tokens.background, ControlShape).heightIn(min = 56.dp)
+                        .padding(start = 20.dp, end = 8.dp).moveActions(drag, t.id) { save() }.semantics(mergeDescendants = true) { },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) { Text(t.shownTitle, color = tokens.ink, style = Type.body, maxLines = 2) }
                     Box(
-                        Modifier.size(48.dp).pointerInput(t.id) {
+                        Modifier.size(48.dp).pointerInput(t.id, stored) {
                             detectVerticalDragGestures(
-                                onDragStart = { dragged = t.id; offset = 0f; haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) },
-                                onDragEnd = { dragged = null; offset = 0f; save() },
-                                onDragCancel = { dragged = null; offset = 0f; order = stored },
-                            ) { change, by ->
-                                change.consume()
-                                offset += by
-                                val at = order.indexOfFirst { it.id == t.id }
-                                val items = state.layoutInfo.visibleItemsInfo
-                                val next = items.firstOrNull { it.key == order.getOrNull(if (offset > 0) at + 1 else at - 1)?.id } ?: return@detectVerticalDragGestures
-                                if (kotlin.math.abs(offset) > next.size / 2f) {
-                                    swap(at, if (offset > 0) at + 1 else at - 1)
-                                    // Its place moved by one row, so the finger is that much closer to it.
-                                    offset += if (offset > 0) -next.size.toFloat() else next.size.toFloat()
-                                    haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                                }
-                            }
+                                onDragStart = { drag.start(t.id) }, onDragEnd = { drag.end(); save() },
+                                onDragCancel = { drag.end(); drag.show(stored.map { it.id }) },
+                            ) { change, by -> change.consume(); drag.by(by) }
                         }.semantics { contentDescription = "Drag to move" },
                         Alignment.Center,
                     ) { Icon(painterResource(R.drawable.ic_drag), null, Modifier.size(20.dp), tokens.muted) }

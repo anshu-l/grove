@@ -117,14 +117,17 @@ fun Snapshot.search(text: String): List<Record> {
 data class WidgetRow(val id: String, val title: String, val time: String, val overdue: Boolean, val color: TaskColor? = null)
 data class WidgetView(val heading: String, val rows: List<WidgetRow>, val more: Int)
 
-/** Deadlines only, nearest first. Lists hidden from widgets are left out. */
-fun Snapshot.widget(now: LocalDateTime, limit: Int, h24: Boolean): WidgetView {
-    val due = open.filter { it.deadline != null && list(it.list)?.hidden != true }
-        .sortedWith(compareBy<Record> { whenKey(it.deadline!!) }.then(tie))
-    val shown = due.take(limit)
-    val rows = shown.map { WidgetRow(it.id, it.title, dueText(it.deadline!!, now.toLocalDate(), h24), passed(it.deadline, now)) }
-    val today = shown.isNotEmpty() && shown.all { dateOf(it.deadline!!) == now.toLocalDate() }
-    return WidgetView(if (today) "Due today" else "Deadlines", rows, due.size - shown.size)
+/** The widget rules of version 1, deadlines only, still judged by their fixture. The widgets now show [widgetList]. */
+fun Snapshot.widget(now: LocalDateTime, limit: Int, h24: Boolean): WidgetView = open
+    .filter { it.deadline != null && list(it.list)?.hidden != true }
+    .sortedWith(compareBy<Record> { whenKey(it.deadline!!) }.then(tie)).asWidget(now, limit, h24)
+
+internal fun List<Record>.asWidget(now: LocalDateTime, limit: Int, h24: Boolean): WidgetView {
+    val today = now.toLocalDate()
+    val shown = take(limit)
+    val rows = shown.map { WidgetRow(it.id, it.title, it.due?.let { d -> dueText(d, today, h24) } ?: "", passed(it.deadline, now), it.color) }
+    val onlyToday = shown.isNotEmpty() && shown.all { t -> t.due?.let(::dateOf) == today }
+    return WidgetView(if (onlyToday) "Due today" else "Deadlines", rows, size - shown.size)
 }
 
 /** "6 pm" today, "Tue 10 am" within the week, otherwise "5 Jan". */
