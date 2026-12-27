@@ -24,7 +24,16 @@ struct Settings: Equatable {
     var quiet = false
     var quietFrom = 22 * 60
     var quietTo = 7 * 60
-    var voice = "en-IN"
+    var voice = Settings.systemVoice
+    /// The speech language that fits this Mac's language and region, until the user picks one.
+    static var systemVoice: String {
+        if Locale.current.language.languageCode?.identifier == "hi" { return "hi-IN" }
+        switch Locale.current.region?.identifier {
+        case "IN": return "en-IN"
+        case "US": return "en-US"
+        default: return "en-GB"
+        }
+    }
     var serverSpeechAllowed = false
     var hotKey = HotKey.standard
 
