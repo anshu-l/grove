@@ -65,7 +65,7 @@ import SQLite3
     let day = Day("2026-12-20")!
     for i in 0..<10 { s!.backUp(day + i); s!.backUp(day + i) }
     let names = try FileManager.default.contentsOfDirectory(atPath: s!.backupFolder.path).sorted()
-    check(names == (3..<10).map { "\(day + $0).json" }, "seven daily backups, got \(names)")
+    check(names == (3..<10).map { "\(day + $0).json.gz" }, "seven daily backups, got \(names)")
     let epoch = s!.epoch, had = s!.records
 
     // A damaged file.
@@ -111,4 +111,43 @@ import SQLite3
         check(text.hasSuffix(".") && !text.contains("error") && !text.contains("65") && text.count > 40, "plain words: \(text)")
     }
     check(SyncServer.plain(.dns(-65570)).contains("System Settings"), "a refusal says where to allow it")
+}
+
+/// Grove's folder must stay small. Prints what it measures.
+@MainActor func sizeChecks() throws {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent("grove-check-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: dir) }
+    func size(_ d: URL) -> Int {
+        let all = FileManager.default.enumerator(at: d, includingPropertiesForKeys: [.fileSizeKey])!.compactMap { $0 as? URL }
+        return all.reduce(0) { $0 + ((try? $1.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) }
+    }
+    var s: Store? = try Store(folder: dir)
+    let day = Day("2026-12-01")!, now = Date(timeIntervalSince1970: 1_796_000_000)
+    var ids: [String] = []
+    for n in 0..<1000 {
+        var d = Draft(title: "Task number \(n) with an ordinary title"); d.deadline = Stamp(day: day + n % 60, minute: 600)
+        if n % 3 == 0 { d.color = .red }; if n % 5 == 0 { d.notes = "A line of notes about it." }
+        ids += s!.add([d], now: now).ids
+    }
+    for id in ids.prefix(800) { _ = s!.complete(id, now: now) }
+    let wal = (try? FileManager.default.attributesOfItem(atPath: dir.path + "/grove.sqlite-wal")[.size] as? Int) ?? 0
+    check(wal < 900_000, "the write-ahead file stays small during 1800 changes, got \(wal)")
+    for i in 0..<9 { s!.backUp(day + i) }
+    let want = s!.records, open = size(dir), backups = size(s!.backupFolder)
+    s!.tidy(); s = nil
+    let closed = size(dir)
+    print("  1000 tasks: \(closed / 1024) KB in all, \(backups / 1024) KB of it seven backups (\(open / 1024) KB before tidying)")
+    check(closed < 2_500_000 && backups < 600_000, "1000 tasks fit in 2.5 MB with seven backups")
+    s = try Store(folder: dir)
+    let newest = s!.backupFolder.appendingPathComponent("\(day + 8).json.gz")
+    let other = try Store(folder: dir.appendingPathComponent("b"))
+    check(try other.importJSON(Data(contentsOf: newest)) == want.count && other.records == want, "a compressed backup imports")
+    let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/bin/gunzip"); p.arguments = ["-t", newest.path]
+    try p.run(); p.waitUntilExit()
+    check(p.terminationStatus == 0, "and any other tool can open it")
+    var bad = try Data(contentsOf: newest); bad[bad.count / 2] ^= 0xFF
+    check((try? other.importJSON(bad)) == nil && other.records == want, "a damaged one is refused")
+    s!.eraseAll()
+    s = nil
+    check(((try? FileManager.default.attributesOfItem(atPath: dir.path + "/grove.sqlite")[.size] as? Int) ?? 0) < 60_000, "erasing gives the space back")
 }

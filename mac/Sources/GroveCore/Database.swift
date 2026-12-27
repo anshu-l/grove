@@ -24,6 +24,9 @@ final class Database {
         try run("PRAGMA user_version = \(Database.format)")
         try run("PRAGMA journal_mode=WAL")
         try run("PRAGMA synchronous=NORMAL")
+        // The write-ahead file is folded in after about 400 KB and cut back, so it never grows large.
+        try run("PRAGMA wal_autocheckpoint=100")
+        try run("PRAGMA journal_size_limit=409600")
     }
 
     deinit {
@@ -71,6 +74,12 @@ final class Database {
             default: throw failure()
             }
         }
+    }
+
+    /// Folds the write-ahead file into the main one. `shrink` also gives back the space of erased rows.
+    func tidy(shrink: Bool = false) {
+        if shrink { _ = try? run("VACUUM") }
+        _ = try? run("PRAGMA wal_checkpoint(TRUNCATE)")
     }
 
     func transaction(_ body: () throws -> Void) throws {

@@ -67,7 +67,11 @@ public final class Store {
             conflicts[id, default: []].append(Conflict(field: f, v: (try? JSON.parse(Data(v.utf8))) ?? .null, t: r[3].string ?? ""))
         }
         if let aside { recover(aside) }
+        db.tidy()
     }
+
+    /// Keeps the folder small. Called when Grove quits or the Mac wakes.
+    public func tidy() { db.tidy() }
 
     // MARK: Safety net
 
@@ -91,7 +95,7 @@ public final class Store {
         var text = "Grove could not read its task file, so it started a new one. The damaged file was kept in \(aside.path)."
         for b in backups.reversed() {
             if let d = try? Data(contentsOf: b), (try? importJSON(d)) != nil {
-                text = "Grove could not read its task file, so it opened the backup of \(b.deletingPathExtension().lastPathComponent). The damaged file was kept in \(aside.path)."
+                text = "Grove could not read its task file, so it opened the backup of \(Store.day(b)!). The damaged file was kept in \(aside.path)."
                 break
             }
         }
@@ -102,12 +106,17 @@ public final class Store {
     /// Oldest first.
     private var backups: [URL] {
         ((try? FileManager.default.contentsOfDirectory(at: backupFolder, includingPropertiesForKeys: nil)) ?? [])
-            .filter { $0.pathExtension == "json" && Day($0.deletingPathExtension().lastPathComponent) != nil }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+            .filter { Store.day($0) != nil }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
+    /// `2026-12-27.json.gz`, or `.json` as version 1.0 wrote them.
+    private static func day(_ u: URL) -> Day? {
+        let name = u.lastPathComponent
+        return name.hasSuffix(".json") || name.hasSuffix(".json.gz") ? Day(String(name.prefix(while: { $0 != "." }))) : nil
     }
     private var backedUp: (at: TimeInterval, seq: Int)?
     /// One export a day on this Mac, the last seven kept. Settings, Import reads them.
     public func backUp(_ day: Day) {
-        let file = backupFolder.appendingPathComponent("\(day).json")
+        let file = backupFolder.appendingPathComponent("\(day).json.gz")
         guard !records.isEmpty else { return }
         let up = ProcessInfo.processInfo.systemUptime
         if FileManager.default.fileExists(atPath: file.path) {
@@ -117,8 +126,9 @@ public final class Store {
         }
         backedUp = (up, seq)
         try? FileManager.default.createDirectory(at: backupFolder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        guard (try? exportJSON().write(to: file, options: .atomic)) != nil else { return }
+        guard let packed = try? Gzip.pack(exportJSON(pretty: false)), (try? packed.write(to: file, options: .atomic)) != nil else { return }
         try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+        db.tidy()
         for old in backups.dropLast(7) { try? FileManager.default.removeItem(at: old) }
     }
 
@@ -301,18 +311,19 @@ public final class Store {
         guard guarded({ try db.transaction { try db.run("DELETE FROM items"); try db.run("DELETE FROM conflicts") } }) else { return onChange() }
         (records, side, conflicts, seq, epoch) = ([:], [:], [:], 0, Store.newEpoch())
         setMeta("epoch", epoch)
+        db.tidy(shrink: true)
         onChange()
     }
 
     // MARK: Moving data
 
-    public func exportJSON() -> Data {
-        JSON.object(["app": "grove", "version": 1, "records": .array(records.values.sorted { $0.id < $1.id }.map(\.json))]).data(pretty: true)
+    public func exportJSON(pretty: Bool = true) -> Data {
+        JSON.object(["app": "grove", "version": 1, "records": .array(records.values.sorted { $0.id < $1.id }.map(\.json))]).data(pretty: pretty)
     }
 
-    /// Merges a file into what is here. Returns the number of records read.
+    /// Merges an export or a backup into what is here. Returns the number of records read.
     public func importJSON(_ data: Data) throws -> Int {
-        guard let list = try JSON.parse(data)["records"].array else { throw CocoaError(.fileReadCorruptFile) }
+        guard let list = try JSON.parse(Gzip.unpack(data))["records"].array else { throw CocoaError(.fileReadCorruptFile) }
         let recs = list.compactMap(Record.init(untrusted:))
         guard recs.count == list.count else { throw CocoaError(.fileReadCorruptFile) }
         let before = saved

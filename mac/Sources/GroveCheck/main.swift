@@ -24,6 +24,7 @@ await section("logic") { logicChecks() }
 await section("deadlines") { try deadlineChecks() }
 await section("store") { try storeChecks() }
 await section("safety") { try safetyChecks() }
+await section("size") { try sizeChecks() }
 await section("crypto") { cryptoChecks() }
 await section("sync rules") { try syncScripts() }
 await section("sync network") { try await networkChecks() }
