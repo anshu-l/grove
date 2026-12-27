@@ -83,9 +83,22 @@ struct SettingsView: View {
                     if let note { hint(note) }
                     Button("Quit Grove") { NSApp.terminate(nil) }.buttonStyle(QuietButton(tint: .inkMuted))
                 }
+                // The author's credit. It is always shown: see LICENSE.
+                group("About") {
+                    line("Made by Anshul") {
+                        HStack(spacing: 2) {
+                            Button("GitHub") { open("https://github.com/anshu-l") }.buttonStyle(QuietButton())
+                            Button("LinkedIn") { open("https://www.linkedin.com/in/anshul-kumar-singh-784539287/") }.buttonStyle(QuietButton())
+                        }
+                    }
+                }
             }
             .padding(.horizontal, 12).padding(.bottom, 16)
         }
+    }
+
+    private func open(_ address: String) {
+        if let u = URL(string: address) { NSWorkspace.shared.open(u) }
     }
 
     private let sizes: [(String, Double)] = [("Standard", 1), ("Large", 1.15), ("Larger", 1.3)]

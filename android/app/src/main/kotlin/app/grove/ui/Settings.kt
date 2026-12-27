@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -139,6 +140,13 @@ fun SettingsScreen() {
         Section("Your data")
         ValueRow("Export tasks", null, { export.launch("Grove ${LocalDate.now()}.json") }, about = "Everything in one JSON file")
         ValueRow("Import tasks", null, { import.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }, about = "Adds to what is here, without doubles")
+        // The author's credit. It is always shown: see LICENSE.
+        Section("About")
+        val web = LocalUriHandler.current
+        val visit = { address: String -> runCatching { web.openUri(address) }.onFailure { ui.tell("No browser to open the link") }; Unit }
+        ValueRow("Made by Anshul", null, null, about = "The creator of Grove")
+        ValueRow("GitHub", null, { visit("https://github.com/anshu-l") }, about = "github.com/anshu-l")
+        ValueRow("LinkedIn", null, { visit("https://www.linkedin.com/in/anshul-kumar-singh-784539287/") }, about = "Connect with Anshul")
         Text(
             "Grove has no account, no server and no tracking. Tasks stay on this phone and on the Mac you pair.",
             Modifier.padding(top = 24.dp), tokens.muted, style = Type.small,
