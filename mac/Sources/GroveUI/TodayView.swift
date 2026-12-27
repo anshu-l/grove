@@ -152,12 +152,18 @@ struct Welcome: View {
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Image(systemName: "keyboard").type(13, .medium).frame(width: 20)
-                    Text("\(model.settings.hotKey.label) opens it from any app.").type(13)
+                    Text("\(model.settings.hotKey.label) brings up the widget from any app.").type(13)
+                }
+                if model.stage == .widget {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Image(systemName: "arrow.up.arrow.down").type(12, .medium).frame(width: 20)
+                        Text("Drag tasks into your own order. Point at one for its colour and date.").type(13)
+                    }
                 }
             }
             .foregroundStyle(Color.inkMuted).accessibilityElement(children: .combine)
             HStack(spacing: 4) {
-                Button("Start using Grove") { model.welcomed = true; model.focusCapture += 1 }.buttonStyle(QuietButton(soft: true))
+                Button("Start using Grove") { model.welcomed = true; model.typeInstead() }.buttonStyle(QuietButton(soft: true))
                 Button("Pair a phone") { model.welcomed = true; model.go(.pair) }.buttonStyle(QuietButton())
             }
         }

@@ -9,6 +9,10 @@ struct Capture: Equatable {
     /// Corrections, each tied to the words it corrects, so typing something new wins again.
     var fixes: [Span.Kind: Fix] = [:]
     var swapped: String?
+    /// The widget's add field: a day picked with the buttons, and the day that is being looked at, which only fills a gap.
+    var chosen: Stamp?
+    var suggested: Day?
+    var color: Tint?
 
     struct Fix: Equatable { var words: String; var value: Value }
     enum Value: Equatable { case when(Stamp), minutes(Int), list(String), rule(Repeat) }
@@ -37,10 +41,23 @@ struct Capture: Equatable {
 
     func draft(at now: Date) -> Draft? {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-        return parsed(at: now).draft
+        let p = parsed(at: now)
+        var d = p.draft
+        d.color = color
+        if let c = chosen { d.due(c) } else if let s = suggested, !p.spans.contains(where: { ($0.kind == .start || $0.kind == .deadline) && Understand.namesDay($0.text, at: now) }) { d.due(Stamp(day: s)) }
+        return d
     }
 
     mutating func fix(_ p: Parsed, _ k: Span.Kind, _ v: Value) { fixes[k] = Fix(words: words(p, k), value: v) }
+}
+
+private extension Draft {
+    /// Moves the task to this day, keeping a time that was typed. Without any date it becomes the deadline.
+    mutating func due(_ s: Stamp) {
+        if deadline != nil { deadline = Stamp(day: s.day, minute: s.minute ?? deadline!.minute) }
+        else if start != nil { start = Stamp(day: s.day, minute: s.minute ?? start!.minute) }
+        else { deadline = s }
+    }
 }
 
 struct CaptureBar: View {
@@ -50,7 +67,7 @@ struct CaptureBar: View {
     var body: some View {
         let p = model.capture.text.isEmpty ? nil : model.capture.parsed(at: model.clock())
         VStack(alignment: .leading, spacing: 10) {
-            if let p, !p.spans.isEmpty { Chips(parsed: p) }
+            if let p, !p.spans.isEmpty { Chips(parsed: p, capture: $model.capture) }
             HStack(spacing: 8) {
                 TextField("Add a task", text: $model.capture.text, prompt: Text(verbatim: ""))
                     .textFieldStyle(.plain).type(14).hint("Add a task", model.capture.text.isEmpty, 14).foregroundStyle(Color.ink)
@@ -80,10 +97,12 @@ struct CaptureBar: View {
 struct Chips: View {
     @EnvironmentObject var model: AppModel
     var parsed: Parsed
+    @Binding var capture: Capture
 
     var body: some View {
         Flow(spacing: 6) {
-            ForEach(Array(parsed.spans.enumerated()), id: \.offset) { _, s in
+            // A day picked with the buttons replaces the one in the words.
+            ForEach(Array(parsed.spans.filter { capture.chosen == nil || ($0.kind != .start && $0.kind != .deadline) }.enumerated()), id: \.offset) { _, s in
                 Menu { choices(s) } label: {
                     HStack(spacing: 5) {
                         Text(label(s)).type(12, .medium, digits: true)
@@ -99,7 +118,7 @@ struct Chips: View {
         }
     }
 
-    private var swappedKinds: Bool { model.capture.swapped != nil && model.capture.swapped == model.capture.words(parsed, .start) + model.capture.words(parsed, .deadline) }
+    private var swappedKinds: Bool { capture.swapped != nil && capture.swapped == capture.words(parsed, .start) + capture.words(parsed, .deadline) }
     private func isDeadline(_ s: Span) -> Bool { (s.kind == .deadline) != swappedKinds }
     private func stamp(_ s: Span) -> Stamp? { isDeadline(s) ? parsed.draft.deadline : parsed.draft.start }
     /// Does this phrase on its own name a time, a day, or both?
@@ -160,25 +179,25 @@ struct Chips: View {
                 }
                 if parsed.draft.start == nil || parsed.draft.deadline == nil {
                     Button(isDeadline(s) ? "Plan for then instead" : "Make it the deadline") {
-                        model.capture.swapped = swappedKinds ? nil : model.capture.words(parsed, .start) + model.capture.words(parsed, .deadline)
+                        capture.swapped = swappedKinds ? nil : capture.words(parsed, .start) + capture.words(parsed, .deadline)
                     }
                 }
             }
         case .duration:
-            ForEach([15, 30, 45, 60, 90, 120], id: \.self) { m in Button(Words.duration(m)) { model.capture.fix(parsed, .duration, .minutes(m)) } }
+            ForEach([15, 30, 45, 60, 90, 120], id: \.self) { m in Button(Words.duration(m)) { capture.fix(parsed, .duration, .minutes(m)) } }
         case .prio: EmptyView()
         case .list:
-            ForEach(model.lists) { l in Button(l.name) { model.capture.fix(parsed, .list, .list(l.name)) } }
+            ForEach(model.lists) { l in Button(l.name) { capture.fix(parsed, .list, .list(l.name)) } }
         case .rule:
             ForEach([Repeat(.day), Repeat(.weekday), Repeat(.week, days: [(parsed.draft.start ?? parsed.draft.deadline)?.day.weekday ?? today.weekday])], id: \.self) { r in
-                Button(Words.rule(r)) { model.capture.fix(parsed, .rule, .rule(r)) }
+                Button(Words.rule(r)) { capture.fix(parsed, .rule, .rule(r)) }
             }
         }
         Divider()
-        Button("Remove, keep \u{201C}\(s.text)\u{201D} in the title") { model.capture.dropped.insert(s.text) }
+        Button("Remove, keep \u{201C}\(s.text)\u{201D} in the title") { capture.dropped.insert(s.text) }
     }
 
-    private func put(_ s: Span, _ v: Stamp) { model.capture.fix(parsed, s.kind, .when(v)) }
+    private func put(_ s: Span, _ v: Stamp) { capture.fix(parsed, s.kind, .when(v)) }
 }
 
 /// Left-aligned wrapping rows.

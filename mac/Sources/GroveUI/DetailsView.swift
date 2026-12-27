@@ -23,7 +23,7 @@ struct DetailsView: View {
 
     private func page(_ i: Item) -> some View {
         VStack(spacing: 0) {
-            PageHeader(title: "", parent: parentName)
+            PageHeader(title: "")
             FittedScroll {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .firstTextBaseline, spacing: 11) {
@@ -50,6 +50,12 @@ struct DetailsView: View {
                     conflict("deadline")
                     row("List", model.listName(i.list) ?? "None", .list)
                     if open == .list { listPicker(i) }
+                    HStack {
+                        Text("Colour").type(14).foregroundStyle(Color.ink)
+                        Spacer(minLength: 12)
+                        Swatches(tint: Binding(get: { i.color }, set: { model.edit(id, ["color": .of($0?.rawValue)]) })).padding(.trailing, -5)
+                    }
+                    .padding(.horizontal, 8).frame(minHeight: 38)
                     options(i)
                     steps
                     Button("Delete task") { model.delete(id) }.buttonStyle(QuietButton(tint: .attentionInk)).padding(.top, 14)
@@ -75,11 +81,6 @@ struct DetailsView: View {
         .onChange(of: title) { if field == .title { model.type(id, "title", title) } }
         .onChange(of: notes) { if field == .notes { model.type(id, "notes", notes) } }
         .onChange(of: step) { if field == .step { model.type(id, "step", step) } }
-    }
-
-    private var parentName: String {
-        guard model.path.count > 1 else { return "Today" }
-        return model.path[model.path.count - 2].title(model)
     }
 
     private func toggle(_ s: Section) { open = open == s ? nil : s }

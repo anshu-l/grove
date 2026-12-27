@@ -4,8 +4,9 @@ import Carbon.HIToolbox
 public struct HotKey: Equatable {
     var code: UInt32
     var mods: UInt32
-    /// Not control+option+space: macOS uses it to switch keyboards for people who type in two languages, and VoiceOver uses control+option.
-    static let candidates = [(kVK_Space, optionKey | shiftKey), (kVK_Space, controlKey | shiftKey), (kVK_ANSI_G, controlKey | optionKey | cmdKey)].map { HotKey(code: UInt32($0.0), mods: UInt32($0.1)) }
+    static let candidates = [(kVK_ANSI_G, optionKey), (kVK_Space, optionKey | shiftKey), (kVK_ANSI_G, controlKey | optionKey | cmdKey)].map { HotKey(code: UInt32($0.0), mods: UInt32($0.1)) }
+    /// What earlier versions chose by themselves. Someone who still has one of these gets the new default.
+    static let retired = [(kVK_Space, controlKey | optionKey), (kVK_Space, optionKey | shiftKey), (kVK_Space, controlKey | shiftKey), (kVK_ANSI_G, controlKey | optionKey | cmdKey)].map { HotKey(code: UInt32($0.0), mods: UInt32($0.1)) }
     static let standard = candidates.first { !$0.usedByMacOS() } ?? candidates[0]
 
     /// The shortcuts macOS keeps for itself, such as Spotlight and switching keyboards. RegisterEventHotKey does not report these.
@@ -38,7 +39,7 @@ public struct HotKey: Equatable {
     var label: String {
         let m = Int(mods)
         return (m & controlKey != 0 ? "\u{2303}" : "") + (m & optionKey != 0 ? "\u{2325}" : "")
-            + (m & shiftKey != 0 ? "\u{21E7}" : "") + (m & cmdKey != 0 ? "\u{2318}" : "") + " " + HotKey.name(code)
+            + (m & shiftKey != 0 ? "\u{21E7}" : "") + (m & cmdKey != 0 ? "\u{2318}" : "") + (HotKey.name(code).count > 1 ? " " : "") + HotKey.name(code)
     }
 
     private static func name(_ code: UInt32) -> String {

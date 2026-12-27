@@ -1,4 +1,5 @@
 import AppKit
+import GroveCore
 import SwiftUI
 
 /// The colours of SPEC section 2, resolved for light or dark by the system.
@@ -27,6 +28,16 @@ enum Ink {
     static let hair = dynamic(0x17211C, 0xEEF4F0, 0.10, 0.12)
     static let chip = dynamic(0x1A6650, 0x6FC3A0, 0.12, 0.18)
     static let ring = dynamic(0x17211C, 0xEEF4F0, 0.55, 0.60)
+    /// A row that is being dragged: almost solid, so the rows under it do not show through its text.
+    static let lifted = dynamic(0xFFFFFF, 0x26312C, 0.94, 0.96)
+    static func tint(_ t: Tint) -> NSColor {
+        switch t {
+        case .red: return dynamic(0xC9412F, 0xF0796A)
+        case .orange: return dynamic(0xD98A1F, 0xF0B45E)
+        case .blue: return dynamic(0x3A73C2, 0x82B1F2)
+        case .green: return dynamic(0x3E9A5F, 0x86D39B)
+        }
+    }
 }
 
 extension Color {
@@ -42,6 +53,8 @@ extension Color {
     static let hair = Color(nsColor: Ink.hair)
     static let chipFill = Color(nsColor: Ink.chip)
     static let ring = Color(nsColor: Ink.ring)
+    static let lifted = Color(nsColor: Ink.lifted)
+    static func tint(_ t: Tint) -> Color { Color(nsColor: Ink.tint(t)) }
 }
 
 private struct TextScale: EnvironmentKey { static let defaultValue: CGFloat = 1 }

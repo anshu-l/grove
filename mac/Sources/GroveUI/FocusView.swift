@@ -26,7 +26,7 @@ struct FocusView: View {
     @EnvironmentObject var model: AppModel
     var id: String
     var body: some View {
-        PageHeader(title: "", parent: "Today") {
+        PageHeader(title: "") {
             Button("Details") { model.go(.details(id)) }.buttonStyle(QuietButton()).padding(.trailing, -8)
         }
         if let i = model.item(id), let f = model.focus, f.id == id {

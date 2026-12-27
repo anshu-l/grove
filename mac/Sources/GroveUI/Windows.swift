@@ -17,6 +17,8 @@ final class HostView<V: View>: NSHostingView<V> {
 public class GlassPanel: NSPanel {
     let glass: GlassView
     var keyable = true
+    /// Set while a person drags the window, so its new place is worth remembering.
+    var dragged = false
     init(_ view: some View, radius: CGFloat, title: String) {
         glass = GlassView(content: HostView(rootView: view), radius: radius)
         super.init(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
@@ -68,7 +70,7 @@ public final class PanelController: NSObject, NSWindowDelegate {
         panel.glass.onSolid = { [weak model] on in if let model, model.solid != on { model.solid = on } }
         // AppKit puts the cursor in the first text field of a new page and selects it. Only typing pages want that.
         model.$path.receive(on: DispatchQueue.main).sink { [weak self] p in
-            guard let self else { return }
+            guard let self, self.model.stage == .panel else { return }
             switch p.last {
             case .details, .voice, .list: self.panel.makeFirstResponder(nil)
             default: break
@@ -83,6 +85,7 @@ public final class PanelController: NSObject, NSWindowDelegate {
 
     public func open() {
         if !isOpen {
+            model.take(.panel)
             if sinceClosed > 90, model.voice == nil, model.offered == nil { model.path = model.path.isEmpty ? [] : model.path.last.map { [$0] } ?? [] }
             place(height: panel.pane.height)
             watchKeys()
@@ -95,13 +98,14 @@ public final class PanelController: NSObject, NSWindowDelegate {
 
     public func close() {
         guard isOpen else { return }
+        let pages = model.stage == .panel // otherwise they are in the widget by now
         // Tasks waiting for a yes stay until they are added or cancelled. Anything else about voice ends, and the microphone with it.
         let reviewing = model.voice?.stage == .review
-        if model.voice != nil, !reviewing { model.endVoice() }
+        if pages, model.voice != nil, !reviewing { model.endVoice() }
         model.panelOpen = false
         closedAt = ProcessInfo.processInfo.systemUptime
         model.selection = nil
-        if reviewing { model.settle() } else { model.path = [] }
+        if pages { if reviewing { model.settle() } else { model.path = [] } }
         panel.orderOut(nil)
         keys.map(NSEvent.removeMonitor)
         keys = nil
@@ -200,69 +204,4 @@ public final class PanelController: NSObject, NSWindowDelegate {
             NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested, userInfo: [.announcement: i.title, .priority: NSAccessibilityPriorityLevel.high.rawValue])
         }
     }
-}
-
-// MARK: The desktop widget
-
-@MainActor
-public final class WidgetController: NSObject, NSWindowDelegate {
-    public let panel: GlassPanel
-    private let model: AppModel
-    private var placing = false
-    private var size = NSSize(width: WidgetView.width, height: 180)
-
-    public init(model: AppModel) {
-        self.model = model
-        var sized: (CGSize) -> Void = { _ in }
-        panel = GlassPanel(WidgetView().fixedSize().background(GeometryReader { g in
-            Color.clear.onAppear { sized(g.size) }.onChange(of: g.size) { _, s in sized(s) }
-        }).environmentObject(model), radius: 22, title: "Grove deadlines")
-        super.init()
-        panel.keyable = false
-        // Just above the desktop icons, below every normal window, and still there on every Space.
-        panel.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
-        panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
-        panel.delegate = self
-        sized = { [weak self] s in
-            DispatchQueue.main.async { guard let self, self.size != s else { return }; self.size = s; self.place() }
-        }
-        NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.place() }
-        }
-    }
-
-    public func show(_ on: Bool) {
-        guard on else { return panel.orderOut(nil) }
-        place()
-        panel.orderFrontRegardless()
-    }
-
-    private static func id(_ s: NSScreen) -> String {
-        let n = s.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID ?? 0
-        return CGDisplayCreateUUIDFromDisplayID(n).map { CFUUIDCreateString(nil, $0.takeRetainedValue()) as String } ?? "\(n)"
-    }
-
-    /// Back to where it was left, or the top left corner. If that screen is gone it waits on the main one.
-    private func place() {
-        guard !fixed else { return put(topLeft: NSPoint(x: panel.pane.minX, y: panel.pane.maxY)) }
-        let saved = model.store.meta("widget").flatMap { try? JSON.parse(Data($0.utf8)) } ?? .null
-        let screen = NSScreen.screens.first { WidgetController.id($0) == saved["screen"].string } ?? NSScreen.screens.first ?? NSScreen.main!
-        let area = screen.visibleFrame
-        var x = area.minX + 20, top = area.maxY - 20
-        if let dx = saved["x"].double, let dy = saved["top"].double { x = screen.frame.minX + dx; top = screen.frame.maxY - dy }
-        x = min(max(x, area.minX + 8), area.maxX - size.width - 8)
-        top = min(max(top, area.minY + size.height + 8), area.maxY - 8)
-        placing = true
-        panel.pane = NSRect(x: x.rounded(), y: (top - size.height).rounded(), width: size.width, height: size.height)
-        placing = false
-    }
-
-    public func windowDidMove(_ n: Notification) {
-        guard !placing, !fixed, let s = NSScreen.screens.first(where: { $0.frame.contains(NSPoint(x: panel.pane.midX, y: panel.pane.midY)) }) else { return }
-        let p = panel.pane
-        model.store.setMeta("widget", JSON.object(["screen": .string(WidgetController.id(s)), "x": .number(p.minX - s.frame.minX), "top": .number(s.frame.maxY - p.maxY)]).text)
-    }
-
-    public private(set) var fixed = false
-    public func put(topLeft p: NSPoint) { fixed = true; panel.pane = NSRect(x: p.x, y: p.y - size.height, width: size.width, height: size.height) }
 }

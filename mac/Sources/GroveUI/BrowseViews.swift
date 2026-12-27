@@ -126,7 +126,7 @@ struct UpcomingView: View {
             return nil
         }.sorted { ($0.1.sortKey, $0.0.id) < ($1.1.sortKey, $1.0.id) }
         let at = Dictionary(uniqueKeysWithValues: dated.map { ($0.0.id, $0) })
-        PageHeader(title: "Upcoming", parent: "More")
+        PageHeader(title: "Upcoming")
         FittedScroll {
             VStack {
                 DayGroups(items: dated.map(\.0)) { i in
@@ -149,7 +149,7 @@ struct AllView: View {
 
     var body: some View {
         let found = model.openSorted.filter(match)
-        PageHeader(title: "All tasks", parent: "More")
+        PageHeader(title: "All tasks")
         HStack(spacing: 6) {
             filter(model.listName(list) ?? "Any list", list != nil) {
                 Button("Any list") { list = nil }
@@ -202,7 +202,7 @@ struct SearchView: View {
             let hay = [i.title, i.notes, model.listName(i.list) ?? ""].joined(separator: " ").folding(options: .diacriticInsensitive, locale: nil).lowercased()
             return words.allSatisfy { hay.contains($0.folding(options: .diacriticInsensitive, locale: nil)) }
         }.sorted { ($0.done == nil ? 0 : 1, $0.title.lowercased(), $0.id) < ($1.done == nil ? 0 : 1, $1.title.lowercased(), $1.id) }
-        PageHeader(title: "Search", parent: "More")
+        PageHeader(title: "Search")
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass").type(13, .medium).foregroundStyle(Color.inkMuted)
             TextField("Search", text: $text, prompt: Text(verbatim: "")).textFieldStyle(.plain).type(14).hint("Title, notes or list", text.isEmpty, 14)
@@ -226,7 +226,7 @@ struct DoneView: View {
     @EnvironmentObject var model: AppModel
     var body: some View {
         let done = model.items.filter { $0.done != nil }.sorted { ($0.done!, $0.id) > ($1.done!, $1.id) }.prefix(300)
-        PageHeader(title: "Done", parent: "More")
+        PageHeader(title: "Done")
         FittedScroll {
             VStack {
                 DayGroups(items: Array(done)) { i in
@@ -244,7 +244,7 @@ struct ListsView: View {
     @EnvironmentObject var model: AppModel
     @State private var name = ""
     var body: some View {
-        PageHeader(title: "Lists", parent: model.path.count > 1 ? model.path[model.path.count - 2].title(model) : nil)
+        PageHeader(title: "Lists")
         FittedScroll {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(model.lists) { l in
@@ -331,7 +331,7 @@ struct ReorderView: View {
     @State private var dragged: String?
 
     var body: some View {
-        PageHeader(title: "Reorder today", parent: "More") { Button("Done") { model.path = [] }.buttonStyle(QuietButton()).padding(.trailing, -8) }
+        PageHeader(title: "Reorder today") { Button("Done") { model.path = [] }.buttonStyle(QuietButton()).padding(.trailing, -8) }
         Text("Timed tasks stay at their time. Drag the rest into the order you want.").type(12).foregroundStyle(Color.inkMuted)
             .padding(.horizontal, 20).padding(.top, 6).frame(maxWidth: .infinity, alignment: .leading)
         FittedScroll {

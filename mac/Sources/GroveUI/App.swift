@@ -1,5 +1,6 @@
 import AppKit
 import GroveCore
+import ServiceManagement
 import SwiftUI
 
 @MainActor
@@ -35,7 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.onSettings = { [weak self] old, new in self?.apply(old, new) }
         model.alerts.onDone = { [weak self] id in guard let m = self?.model, m.store.item(id)?.open == true else { return }; m.toggle(id) }
         model.alerts.onSnooze = { [weak self] id in _ = self?.model.store.snooze(id) } // does nothing for a task that is done or gone
-        model.alerts.onOpen = { [weak self] id in self?.model.path = [.details(id)]; self?.panel.open() }
+        model.alerts.onOpen = { [weak self] id in guard let self else { return }; self.model.take(.widget); self.model.path = [.details(id)]; self.widget.raise(fresh: false) }
         apply(nil, model.settings)
         model.startSync()
 
@@ -44,7 +45,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         for name in [Notification.Name.NSSystemClockDidChange, .NSSystemTimeZoneDidChange, .NSCalendarDayChanged] {
             NotificationCenter.default.addObserver(self, selector: #selector(clockChanged), name: name, object: nil)
         }
-        if !model.welcomed || model.message != nil { panel.open() }
+        openAtLoginOnce()
+        if !model.welcomed || model.message != nil { widget.raise(fresh: false) }
+    }
+
+    /// The widget should be there after a restart. Only for a new install, only once, and only from Applications: a copy that is
+    /// started from Downloads would register a place it does not stay in.
+    private func openAtLoginOnce() {
+        guard ProcessInfo.processInfo.environment["GROVE_HOME"] == nil, !model.welcomed, model.store.meta("login") == nil,
+              Bundle.main.bundleURL.pathExtension == "app", Bundle.main.bundlePath.contains("/Applications/") else { return }
+        model.store.setMeta("login", "1")
+        try? SMAppService.mainApp.register()
     }
 
     private func apply(_ old: Settings?, _ new: Settings) {
@@ -58,12 +69,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func shortcut() {
-        if panel.isOpen { return panel.close() }
-        model.path = []
-        panel.open()
+        panel.close()
+        widget.toggle()
     }
 
-    @objc private func woke() { model.wake() }
+    @objc private func woke() { model.store.tidy(); model.wake() }
     @objc private func clockChanged() { DispatchQueue.main.async { MainActor.assumeIsolated { self.model.wake() } } }
 
     @objc private func clicked() {
@@ -71,7 +81,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.close()
         let m = NSMenu()
         func add(_ t: String, _ a: Selector, _ on: Bool = false) { let i = m.addItem(withTitle: t, action: a, keyEquivalent: ""); i.target = self; i.state = on ? .on : .off }
-        add("Open Grove", #selector(openToday))
+        add("Open Today", #selector(openToday))
+        add("Bring Up Widget, \(model.settings.hotKey.label)", #selector(raiseWidget))
         add("Speak Tasks", #selector(speak))
         add("Show Desktop Widget", #selector(toggleWidget), model.settings.widgetShown)
         m.addItem(.separator())
@@ -79,14 +90,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         m.addItem(withTitle: "Quit Grove", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
         m.popUp(positioning: nil, at: NSPoint(x: 0, y: (item.button?.bounds.height ?? 22) + 5), in: item.button)
     }
-    @objc private func openToday() { model.path = []; panel.open() }
-    @objc private func speak() { model.beginVoice() }
+    @objc private func openToday() { model.take(.panel); model.path = []; panel.open() }
+    @objc private func raiseWidget() { panel.close(); widget.raise() }
+    @objc private func speak() { model.take(.panel); model.beginVoice() }
     @objc private func toggleWidget() { model.settings.widgetShown.toggle() }
-    @objc private func openSettings() { model.path = [.settings]; panel.open() }
+    @objc private func openSettings() { model.take(.panel); model.path = [.settings]; panel.open() }
 
-    func applicationWillTerminate(_ n: Notification) { model?.settle() }
+    func applicationWillTerminate(_ n: Notification) { model?.settle(); model?.store.tidy() }
     func application(_ app: NSApplication, open urls: [URL]) { urls.first.map(model.open(url:)) }
-    func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows f: Bool) -> Bool { openToday(); return false }
+    func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows f: Bool) -> Bool { panel?.close(); widget?.raise(); return false }
 }
 
 @MainActor

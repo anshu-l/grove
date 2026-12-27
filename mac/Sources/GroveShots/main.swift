@@ -65,7 +65,7 @@ final class ScriptedSpeech: SpeechSource {
     var onDevice = true, available = true
     let text: String
     init(_ t: String) { text = t }
-    func start(words: @escaping (String) -> Void, failed: @escaping (String) -> Void) { words(text) }
+    func start(words: @escaping (String) -> Void, failed: @escaping (Trouble) -> Void) { words(text) }
     func stop() {}
 }
 
@@ -100,7 +100,36 @@ final class ScriptedSpeech: SpeechSource {
     return m
 }
 
-struct Shot { var name: String, back: Backdrop, dark: Bool, solid = false, bare = false, make: @MainActor (URL) throws -> AppModel }
+/// The same day with colours, a hand-made order and a year of finished tasks behind it.
+@MainActor func lively(_ dir: URL) throws -> AppModel {
+    let m = try seeded(dir), s = m.store, now = m.clock()
+    func id(_ t: String) -> String { m.items.first { $0.title == t }!.id }
+    for (t, c) in [("Return the library books", Tint.red), ("Send the project report", .orange), ("Evening walk", .green), ("Book train tickets", .blue)] { m.paint(id(t), c) }
+    var r = RNG(s: 11)
+    let names = ["Weekly review", "Pay the phone bill", "Send the invoice", "Clean the kitchen", "Read two chapters", "Call the bank", "Plan the week", "Book the dentist", "Fix the lamp", "Write to Arjun"]
+    _ = s.edit { e in
+        for back in 1..<420 {
+            let busy = r.next(), n = busy < 0.42 ? 0 : busy < 0.68 ? 1 : busy < 0.84 ? 2 : busy < 0.95 ? 3 : 6
+            for k in 0..<n {
+                let at = now.addingTimeInterval(Double(-back * 86400 + k * 4000 - 3000)), day = Stamp(at).day
+                var f: [String: JSON] = ["title": .string(names[Int(r.next() * 9.9)]), "created": .string(Instant.text(at)), "done": .string(Instant.text(at))]
+                if r.next() < 0.7 { f["deadline"] = .string(Stamp(day: day + (r.next() < 0.15 ? -1 : 0), minute: 17 * 60).description) }
+                e.set("h\(back)-\(k)", "task", f)
+            }
+        }
+    }
+    m.undo = nil
+    m.refresh()
+    return m
+}
+
+/// Hands the window a mouse event without touching the real pointer. `p` is in the pane, from its top left corner.
+@MainActor func mouse(_ w: GlassPanel, _ t: NSEvent.EventType, _ p: CGPoint) {
+    let at = NSPoint(x: p.x + GlassView.margin, y: w.frame.height - GlassView.margin - p.y)
+    w.sendEvent(NSEvent.mouseEvent(with: t, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: t == .leftMouseUp ? 0 : 1)!)
+}
+
+struct Shot { var name: String, back: Backdrop, dark: Bool, solid = false, bare = false, widget = false, drag: (CGPoint, CGFloat)? = nil, make: @MainActor (URL) throws -> AppModel }
 
 @MainActor func pages() -> [Shot] {
     func report(_ m: AppModel) -> String { m.items.first { $0.title == "Send the project report" }!.id }
@@ -131,7 +160,34 @@ struct Shot { var name: String, back: Backdrop, dark: Bool, solid = false, bare 
     both("solid", solid: true) { try seeded($0) }
     both("long") { try seeded($0, long: true) }
     both("large-text") { let m = try seeded($0, long: true); m.settings.textScale = 1.3; m.settings.widgetLarge = true; return m }
+    func open(_ n: String, solid: Bool = false, drag: (CGPoint, CGFloat)? = nil, _ set: @escaping @MainActor (AppModel) -> Void) {
+        for d in [false, true] { a.append(Shot(name: "widget-\(n)-\(d ? "dark" : "light")", back: d ? .night : .dawn, dark: d, solid: solid, widget: true, drag: drag) { let m = try lively($0); m.take(.widget); set(m); return m }) }
+    }
+    open("rest") { _ in }
+    open("rest-add") { m in m.adding = true; m.compose.text = "Submit the tax form friday 4pm"; m.compose.color = .red }
+    open("rest-undo") { m in m.toggle(m.rows[2].id) }
+    open("tasks") { m in m.expanded = true }
+    open("tasks-drag", drag: (CGPoint(x: 200, y: 270), -84)) { m in m.expanded = true }
+    open("tasks-add") { m in m.expanded = true; m.adding = true }
+    open("tasks-solid", solid: true) { m in m.expanded = true }
+    open("completed") { m in m.expanded = true; m.completed = true }
+    open("calendar") { m in m.expanded = true; m.tab = .calendar; m.day = m.now.day + 1 }
+    open("mine") { m in m.expanded = true; m.tab = .mine; m.heatDay = m.now.day - 6 }
+    open("details") { m in m.openInWidget(.details(report(m))); m.expanded = true }
+    open("settings") { m in m.expanded = true; m.tab = .mine; m.path = [.settings] }
+    open("voice") { m in m.expanded = true; m.makeSpeech = { _ in ScriptedSpeech("pay electricity bill tomorrow by 5 pm and call mum at 7 pm") }; m.beginVoice() }
+    open("dictation") { m in m.expanded = true; m.makeSpeech = { _ in FailingSpeech(.dictation) }; m.beginVoice() }
+    open("welcome") { m in m.welcomed = false; m.expanded = true }
+    open("large-text") { m in m.settings.textScale = 1.3; m.expanded = true; m.adding = true }
     return a
+}
+
+final class FailingSpeech: SpeechSource {
+    var onDevice = true, available = true
+    let why: Trouble
+    init(_ t: Trouble) { why = t }
+    func start(words: @escaping (String) -> Void, failed: @escaping (Trouble) -> Void) { failed(why) }
+    func stop() {}
 }
 
 /// Lowest contrast of each text colour against every pixel of the empty pane, with and without the lighter card on top.
@@ -195,10 +251,16 @@ var patience = 540
         for w in [panel.panel, widget.panel, back] { w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]; w.ignoresMouseEvents = true }
         widget.put(topLeft: NSPoint(x: back.frame.minX + 64, y: back.frame.maxY - 60))
         panel.put(topLeft: NSPoint(x: back.frame.maxX - PanelView.width * (m.settings.textScale > 1 ? 1.18 : 1) - 64, y: back.frame.maxY - 48))
-        for w in [back, widget.panel, panel.panel] { w.orderFrontRegardless() }
+        if s.widget { widget.put(topLeft: NSPoint(x: back.frame.midX - widget.panel.pane.width / 2, y: back.frame.maxY - 50)) }
+        for w in s.widget ? [back, widget.panel] : [back, widget.panel, panel.panel] { w.orderFrontRegardless() }
         try? await Task.sleep(for: .milliseconds(900))
+        if let (p, dy) = s.drag {
+            mouse(widget.panel, .leftMouseDown, p)
+            for k in 1...12 { mouse(widget.panel, .leftMouseDragged, CGPoint(x: p.x, y: p.y + dy * CGFloat(k) / 12)); try? await Task.sleep(for: .milliseconds(16)) }
+            try? await Task.sleep(for: .milliseconds(300))
+        }
         if s.bare { panel.panel.glass.content.isHidden = true; try? await Task.sleep(for: .milliseconds(150)) }
-        print(s.name, capture(back, [panel.panel.pane, widget.panel.pane], to: out.appendingPathComponent(s.name + ".png")))
+        print(s.name, capture(back, s.widget ? [widget.panel.pane] : [panel.panel.pane, widget.panel.pane], to: out.appendingPathComponent(s.name + ".png")))
         if s.bare { print("   ", contrast(out.appendingPathComponent(s.name + ".png"), back.frame.insetBy(dx: BackdropView.edge, dy: BackdropView.edge), panel.panel.pane, dark: s.dark)) }
         for w in [panel.panel, widget.panel, back] { w.orderOut(nil) }
         m.server.stop()
@@ -208,6 +270,6 @@ var patience = 540
 MainActor.assumeIsolated {
     let app = NSApplication.shared
     app.setActivationPolicy(.accessory)
-    Task { @MainActor in if CommandLine.arguments.dropFirst().first == "--check" { exit(uiChecks()) }; await run(); exit(0) }
+    Task { @MainActor in if CommandLine.arguments.dropFirst().first == "--check" { exit(await uiChecks()) }; await run(); exit(0) }
     app.run()
 }

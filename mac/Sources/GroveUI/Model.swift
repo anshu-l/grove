@@ -8,7 +8,13 @@ enum Route: Hashable {
     case list(String), details(String), focus(String)
 }
 
+/// Where a page is shown. Only one of the two has pages open at a time.
+enum Stage { case panel, widget }
+/// The three parts of the open widget.
+enum Tab: String, CaseIterable { case tasks = "Tasks", calendar = "Calendar", mine = "Mine" }
+
 struct Settings: Equatable {
+    static let voices = [("en-IN", "English (India), mixed"), ("hi-IN", "Hindi"), ("en-US", "English (US)"), ("en-GB", "English (UK)")]
     enum Mode: String, CaseIterable { case system, light, dark }
     var mode = Mode.system
     var textScale = 1.0
@@ -34,10 +40,14 @@ struct Settings: Equatable {
         quietTo = j["quietTo"].int ?? quietTo
         voice = j["voice"].string ?? voice
         serverSpeechAllowed = j["serverSpeechAllowed"].bool ?? serverSpeechAllowed
-        if let c = j["keyCode"].int, let m = j["keyMods"].int { hotKey = HotKey(code: UInt32(c), mods: UInt32(m)) }
+        if let c = j["keyCode"].int, let m = j["keyMods"].int, let code = UInt32(exactly: c), let mods = UInt32(exactly: m) {
+            let saved = HotKey(code: code, mods: mods)
+            // Before version 2 a default was saved like a choice.
+            if (j["v"].int ?? 1) >= 2 || !HotKey.retired.contains(saved) { hotKey = saved }
+        }
     }
     var json: JSON {
-        ["mode": .string(mode.rawValue), "textScale": .number(textScale), "widgetShown": .bool(widgetShown), "widgetLarge": .bool(widgetLarge),
+        ["v": 2, "mode": .string(mode.rawValue), "textScale": .number(textScale), "widgetShown": .bool(widgetShown), "widgetLarge": .bool(widgetLarge),
          "alerts": alerts.map(JSON.bool) ?? .null, "quiet": .bool(quiet), "quietFrom": .of(quietFrom), "quietTo": .of(quietTo),
          "voice": .string(voice), "serverSpeechAllowed": .bool(serverSpeechAllowed),
          "keyCode": .of(Int(hotKey.code)), "keyMods": .of(Int(hotKey.mods))]
@@ -71,7 +81,9 @@ public final class AppModel: ObservableObject {
     let alerts: AlertCenter
 
     @Published private(set) var agenda = Agenda()
-    @Published private(set) var glance = Agenda.Glance()
+    /// The Deadlines list: every open task, in the order of the widget.
+    @Published private(set) var rows: [Item] = []
+    @Published private(set) var history: [Deadlines.Done] = []
     @Published private(set) var items: [Item] = []
     @Published private(set) var lists: [TaskList] = []
     @Published private(set) var stepCounts: [String: (done: Int, all: Int)] = [:]
@@ -80,6 +92,20 @@ public final class AppModel: ObservableObject {
     /// The key in the QR code on screen, until a phone has used it.
     @Published private(set) var offered: Data?
     @Published var path: [Route] = [] { didSet { if path.last != oldValue.last { settle() } } }
+    @Published private(set) var stage = Stage.panel
+    // The widget.
+    @Published var expanded = false
+    @Published var adding = false { didSet { if adding, !oldValue { compose.suggested = suggestion } } }
+    @Published var tab = Tab.tasks { didSet { if tab != oldValue { compose.suggested = suggestion } } }
+    @Published var filter = Deadlines.Filter.all { didSet { if filter != oldValue { compose.suggested = suggestion } } }
+    @Published var completed = false
+    /// The chosen day in the calendar, and in the heatmap.
+    @Published var day: Day { didSet { compose.suggested = suggestion } }
+    @Published var heatDay: Day
+    @Published var pick: String?
+    @Published var compose = Capture()
+    /// Bumped to ask the widget's add field to take the keyboard.
+    @Published var focusAdd = 0
     /// Glass is replaced by a solid surface (Reduce Transparency or Increase Contrast).
     @Published var solid = false
     @Published private(set) var alertsBlocked = false
@@ -107,6 +133,13 @@ public final class AppModel: ObservableObject {
     var onSettings: (Settings, Settings) -> Void = { _, _ in }
     var closePanel: () -> Void = {}
     public var openPanel: () -> Void = {}
+    /// Opens the widget to its full size where it is.
+    var showWidget: () -> Void = {}
+    /// Brings the open widget in front of everything.
+    var raiseWidget: () -> Void = {}
+    var collapseWidget: () -> Void = {}
+    /// Lets another window (System Settings) come in front without closing the page.
+    var stepAside: () -> Void = {}
     /// Fixed clock for captures and tests.
     var clock: () -> Date
 
@@ -131,6 +164,8 @@ public final class AppModel: ObservableObject {
         keys = KeyStore(folder: folder, store: store)
         self.clock = clock
         now = Stamp(clock())
+        day = Stamp(clock()).day
+        heatDay = Stamp(clock()).day
         let format = DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current) ?? "h a"
         words = Words(h24: !format.contains("a"))
         let db = store
@@ -156,9 +191,17 @@ public final class AppModel: ObservableObject {
     // MARK: Keeping the screen right
 
     func refresh() {
+        let before = now
         now = Stamp(clock())
+        // A chosen day that was simply "today" moves on at midnight.
+        if before.day != now.day { if day == before.day { day = now.day }; if heatDay == before.day { heatDay = now.day } }
         store.backUp(now.day)
-        items = store.items
+        let all = store.items
+        if all != items || rows.isEmpty || before.day != now.day {
+            items = all
+            rows = Deadlines.list(items, now: now)
+            history = Deadlines.completed(items)
+        }
         lists = store.lists
         var counts: [String: (Int, Int)] = [:]
         for s in store.records.values.compactMap(Step.init) {
@@ -167,10 +210,10 @@ public final class AppModel: ObservableObject {
         }
         stepCounts = counts.mapValues { (done: $0.0, all: $0.1) }
         agenda = Agenda.today(items, now: now)
-        glance = Agenda.widget(items, hidden: store.hiddenLists, now: now, limit: settings.widgetLarge ? 7 : 5)
         if let f = focus, store.item(f.id)?.open != true { focus = nil }
         updateSync()
         if let s = selection, !agenda.order.contains(s) { selection = nil }
+        if let p = pick, !rows.contains(where: { $0.id == p }) { pick = nil }
         if let p = store.problem { message = p }
         rescheduleAlerts()
     }
@@ -209,6 +252,17 @@ public final class AppModel: ObservableObject {
     var route: Route { path.last ?? .today }
     func go(_ r: Route) { if r == .today { path = [] } else if route != r { path.append(r) } }
     func back() { if !path.isEmpty { path.removeLast() } }
+    /// Moves pages to the panel or the widget. Spoken tasks under review move along.
+    func take(_ s: Stage) {
+        guard stage != s else { return }
+        if voice == nil { path = [] }
+        stage = s
+    }
+    func present() { stage == .widget ? showWidget() : openPanel() }
+    func openInWidget(_ r: Route) { take(.widget); path = [r]; showWidget() }
+    /// Where the back button leads.
+    var parentTitle: String { path.count > 1 ? path[path.count - 2].title(self) : stage == .widget ? tab.rawValue : "Today" }
+
     func item(_ id: String) -> Item? { items.first { $0.id == id } }
     func listName(_ id: String?) -> String? { id.flatMap { i in lists.first { $0.id == i }?.name } }
 
@@ -219,7 +273,7 @@ public final class AppModel: ObservableObject {
         undo = UndoOffer(text: text, changes: changes, future: future)
         undoTimer?.cancel()
         // This one is also a question, so it waits until the panel has shown it.
-        if future == nil || panelOpen { startUndoTimer() }
+        if future == nil || panelOpen || stage == .widget { startUndoTimer() }
         NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
                              userInfo: [.announcement: text + ". Undo is available.", .priority: NSAccessibilityPriorityLevel.medium.rawValue])
     }
@@ -272,6 +326,7 @@ public final class AppModel: ObservableObject {
     /// Saves an edit at once. A repeating task first asks how far the change reaches, once per visit.
     func edit(_ id: String, _ set: [String: JSON]) {
         guard let i = store.item(id) else { return }
+        if set.keys.allSatisfy(Store.untemplated.contains) { store.change(id, set); return }
         if i.rule != nil, editScope[id] == nil {
             var s = pendingEdit?.id == id ? pendingEdit!.set : [:]
             s.merge(set) { $1 }
@@ -291,7 +346,7 @@ public final class AppModel: ObservableObject {
     /// A change made from a menu, where there is no page to ask on.
     func quickEdit(_ id: String, _ set: [String: JSON], _ text: String) {
         guard let i = store.item(id) else { return }
-        if i.rule == nil { offer(text, store.change(id, set)) } else { offer(text + " for this one", store.change(id, set, .one), future: (id, set)) }
+        if i.rule == nil || set.keys.allSatisfy(Store.untemplated.contains) { offer(text, store.change(id, set)) } else { offer(text + " for this one", store.change(id, set, .one), future: (id, set)) }
     }
 
     /// Called on every keystroke.
@@ -338,6 +393,46 @@ public final class AppModel: ObservableObject {
         offer(today == now.day ? "Added to today" : today.map { "Added for \(Words.day($0, today: now.day))" } ?? "Added, no date", r.undo)
     }
 
+    /// The widget's add field. It stays open for the next one.
+    func addCompose() {
+        guard let d = compose.draft(at: clock()) else { return }
+        let r = store.add([d], now: clock())
+        guard !r.undo.isEmpty else { return }
+        compose = Capture()
+        compose.suggested = suggestion
+        let due = (d.deadline ?? d.start)?.day
+        // The new task must be in view.
+        if !expanded || tab == .tasks {
+            completed = false
+            if let id = r.ids.first, let i = store.item(id), !Deadlines.shows(filter, i, now) { filter = .all }
+        } else if tab == .calendar, let due { day = due }
+        offer(due.map { "Added for \(inside(Words.day($0, today: now.day)))" } ?? "Added, no date", r.undo)
+    }
+    /// The day a new task gets when nothing else is said: the one being looked at.
+    private var suggestion: Day? {
+        if expanded, tab == .calendar { return day }
+        if expanded, tab == .mine || completed { return nil }
+        return [.today: now.day, .tomorrow: now.day + 1, .week: now.day + 7][filter]
+    }
+
+    /// Drag and drop in the Deadlines list. `visible` are the rows on screen.
+    func move(_ id: String, to n: Int, visible: [String]) {
+        guard visible.indices.contains(n) else { return }
+        store.place(Deadlines.move(rows, visible: visible, id: id, to: n))
+    }
+    func paint(_ id: String, _ c: Tint?) { quickEdit(id, ["color": .of(c?.rawValue)], c == nil ? "Colour removed" : "Marked \(c!.rawValue)") }
+    /// Moves the due day and keeps the time.
+    func setDue(_ id: String, _ d: Day?) {
+        guard let i = store.item(id) else { return }
+        guard let d else { return quickEdit(id, ["deadline": nil, "start": nil], "Date removed") }
+        let name = i.deadline == nil && i.start != nil ? "start" : "deadline"
+        quickEdit(id, [name: .string(Stamp(day: d, minute: Deadlines.due(i)?.minute).description)], "Moved to \(inside(Words.day(d, today: now.day)))")
+    }
+
+    func typeInstead() {
+        if stage == .widget { adding = true; focusAdd += 1 } else { focusCapture += 1 }
+    }
+
     func add(_ drafts: [Draft]) -> Bool {
         let r = store.add(drafts, now: clock())
         offer("Added \(drafts.count) task\(drafts.count == 1 ? "" : "s")", r.undo)
@@ -350,14 +445,14 @@ public final class AppModel: ObservableObject {
     func beginVoice(listen: Bool = true) {
         if let v = voice {
             path = [.voice]
-            openPanel()
+            present()
             if listen, v.stage == .ready { v.begin() }
             return
         }
-        let v = VoiceSession(settings: settings, source: makeSpeech(settings.voice))
+        let v = VoiceSession(settings: settings, source: makeSpeech(settings.voice), clock: clock)
         voice = v
         path = [.voice]
-        openPanel()
+        present()
         if listen { v.begin() } else { v.stage = .ready }
     }
     var makeSpeech: (String) -> SpeechSource = { AppleSpeech(locale: $0) }
@@ -444,12 +539,13 @@ public final class AppModel: ObservableObject {
     // MARK: Links
 
     public func open(url: URL) {
+        take(.widget)
         switch url.host {
-        case "pair": message = "Open this code with Grove on your phone."; path = []
-        case "voice": beginVoice(listen: false); return // any web page can open a link, so it never starts the microphone
-        default: path = []
+        case "pair": message = "Open this code with Grove on your phone."
+        case "voice": beginVoice(listen: false) // any web page can open a link, so it never starts the microphone
+        default: break
         }
-        openPanel()
+        raiseWidget()
     }
 }
 

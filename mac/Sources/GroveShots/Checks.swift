@@ -3,7 +3,7 @@ import GroveCore
 @testable import GroveUI
 
 /// Drives the real panel code without showing it: keys, undo, capture, voice review, repeats, pairing state.
-@MainActor func uiChecks() -> Int32 {
+@MainActor func uiChecks() async -> Int32 {
     var passed = 0, failed = 0
     func check(_ ok: Bool, _ why: String) { if ok { passed += 1 } else { failed += 1; print("FAIL", why) } }
     let dir = FileManager.default.temporaryDirectory.appendingPathComponent("grove-ui-\(UUID().uuidString)")
@@ -93,6 +93,7 @@ import GroveCore
     m.eraseEverything()
     check(m.items.isEmpty, "erase leaves nothing")
     leavingChecks(check)
+    await widgetChecks(check)
     print("interface \(passed) passed" + (failed > 0 ? ", \(failed) FAILED" : ""))
     return failed == 0 ? 0 : 1
 }
@@ -164,7 +165,7 @@ import GroveCore
         var onDevice = true, available = true
         let begun: () -> Void
         init(_ b: @escaping () -> Void) { begun = b }
-        func start(words: @escaping (String) -> Void, failed: @escaping (String) -> Void) { begun(); words("buy milk") }
+        func start(words: @escaping (String) -> Void, failed: @escaping (Trouble) -> Void) { begun(); words("buy milk") }
         func stop() {}
     }
     m.makeSpeech = { _ in Counting { starts += 1 } }

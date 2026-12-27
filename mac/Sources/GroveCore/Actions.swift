@@ -83,7 +83,7 @@ public extension Store {
     static let templated = ["title", "notes", "list", "prio", "start", "deadline", "duration", "reminders", "repeat", "rank"]
 
     /// Colour and place in the list belong to one task and are never asked about.
-    static let untemplated: Set<String> = ["color", "order"]
+    nonisolated static let untemplated: Set<String> = ["color", "order"]
 
     /// `.one` keeps the original values aside, so the next occurrence goes back to them.
     @discardableResult

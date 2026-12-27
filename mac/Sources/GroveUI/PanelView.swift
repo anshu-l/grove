@@ -8,17 +8,23 @@ struct PanelView: View {
     var fit: (CGFloat) -> Void = { _ in }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) { page }
-            .id(model.route)
+        let route = model.stage == .panel ? model.route : .today
+        VStack(alignment: .leading, spacing: 0) { Page(route: route) }
+            .id(route)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .overlay(alignment: .bottom) { toast }
+            .overlay(alignment: .bottom) { Toast().padding(.horizontal, 14).padding(.bottom, route == .today ? 66 : 16) }
             .environment(\.textScale, model.settings.textScale)
             .tint(.accentInk)
             .onPreferenceChange(Room.self) { r in MainActor.assumeIsolated { if r.view > 0, r.content > 0 { fit(r.content - r.view) } } }
     }
+}
 
-    @ViewBuilder private var page: some View {
-        switch model.route {
+/// Every page, for the panel and for the widget.
+struct Page: View {
+    @EnvironmentObject var model: AppModel
+    var route: Route
+    var body: some View {
+        switch route {
         case .today: TodayView()
         case .more: MoreView()
         case .search: SearchView()
@@ -35,9 +41,12 @@ struct PanelView: View {
         case .voice: if let v = model.voice { VoiceView(voice: v) } else { TodayView() }
         }
     }
+}
 
-    /// Undo and problems share one place, above the capture field.
-    @ViewBuilder private var toast: some View {
+/// Undo and problems share one place.
+struct Toast: View {
+    @EnvironmentObject var model: AppModel
+    var body: some View {
         if model.undo != nil || model.message != nil {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 8) {
@@ -57,12 +66,11 @@ struct PanelView: View {
             }
             .padding(.leading, 14).padding(.trailing, 6)
             .background(Color(nsColor: Ink.dynamic(0x22302A, 0xDCE6E0)), in: .soft(12))
-            .padding(.horizontal, 14).padding(.bottom, model.route == .today ? 66 : 16)
             .accessibilityElement(children: .contain)
         }
     }
 }
-private struct ToastButton: ButtonStyle {
+struct ToastButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.type(13, .semibold).foregroundStyle(Color(nsColor: Ink.dynamic(0x8FD9BA, 0x14533F)))
             .padding(.horizontal, 10).frame(minHeight: 28).contentShape(Rectangle()).opacity(configuration.isPressed ? 0.7 : 1)

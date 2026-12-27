@@ -18,7 +18,7 @@ public final class GlassView: NSView {
     private let shade = CALayer(), shadeCut = CAShapeLayer()
     private let tint = CAShapeLayer()
     private let rim = CAGradientLayer(), rimLine = CAShapeLayer()
-    private let drawing = NSView()
+    private let drawing = NSView(), clip = NSView()
     public let content: NSView
     public var look = Look.standard { didSet { restyle() } }
     private var watch: NSObjectProtocol?
@@ -40,7 +40,13 @@ public final class GlassView: NSView {
         rim.mask = rimLine
         rimLine.fillColor = nil
         rimLine.strokeColor = .black
-        for v in [blur, drawing, content] { addSubview(v) }
+        // Pages may be larger than the pane while it grows, and must not show in the shadow margin.
+        clip.wantsLayer = true
+        clip.layer?.cornerRadius = radius
+        clip.layer?.cornerCurve = .continuous
+        clip.layer?.masksToBounds = true
+        clip.addSubview(content)
+        for v in [blur, drawing, clip] { addSubview(v) }
         watch = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.restyle() }
@@ -75,7 +81,8 @@ public final class GlassView: NSView {
         super.layout()
         let p = pane
         blur.frame = p
-        content.frame = p
+        clip.frame = p
+        content.frame = clip.bounds
         drawing.frame = p
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -147,12 +154,22 @@ public final class GlassView: NSView {
     }
 }
 
-/// Lets empty parts of a SwiftUI view drag their window.
+/// Drags the window. With `click`, pressing without moving is a click.
 struct WindowDrag: NSViewRepresentable {
+    var click: (() -> Void)?
     final class Handle: NSView {
-        override func mouseDown(with event: NSEvent) { window?.performDrag(with: event) }
+        var click: (() -> Void)?
+        private var down: NSEvent?
+        override func mouseDown(with event: NSEvent) { down = event }
+        override func mouseDragged(with event: NSEvent) {
+            guard let d = down, hypot(event.locationInWindow.x - d.locationInWindow.x, event.locationInWindow.y - d.locationInWindow.y) > 3 else { return }
+            down = nil
+            (window as? GlassPanel)?.dragged = true
+            window?.performDrag(with: d)
+        }
+        override func mouseUp(with event: NSEvent) { if down != nil { down = nil; click?() } }
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     }
-    func makeNSView(context: Context) -> NSView { Handle() }
-    func updateNSView(_ view: NSView, context: Context) {}
+    func makeNSView(context: Context) -> Handle { Handle() }
+    func updateNSView(_ view: Handle, context: Context) { view.click = click }
 }

@@ -149,6 +149,38 @@ struct SectionLabel: View {
     }
 }
 
+/// The colour of a task, at the edge of its row.
+struct ColourBar: View {
+    var tint: Tint?
+    var body: some View {
+        if let tint { Capsule().fill(Color.tint(tint)).frame(width: 3).padding(.vertical, 5).accessibilityHidden(true) }
+    }
+}
+
+/// Four colours and none. The names show on hover and are read by VoiceOver.
+struct Swatches: View {
+    @Binding var tint: Tint?
+    var size: CGFloat = 16
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(Tint.allCases, id: \.self) { t in one(t, t.name) }
+            one(nil, "No colour")
+        }
+        .accessibilityElement(children: .contain).accessibilityLabel("Colour")
+    }
+    private func one(_ t: Tint?, _ name: String) -> some View {
+        Button { tint = t } label: {
+            ZStack {
+                if let t { Circle().fill(Color.tint(t)) } else { Circle().strokeBorder(Color.ring, lineWidth: 1.25).overlay { Capsule().fill(Color.ring).frame(width: size - 4, height: 1.25).rotationEffect(.degrees(-45)) } }
+            }
+            .frame(width: size, height: size)
+            .overlay { if tint == t { Circle().strokeBorder(Color.ink.opacity(0.75), lineWidth: 1.5).padding(-3.5) } }
+            .frame(width: size + 10, height: 28).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).help(name).accessibilityLabel(name).accessibilityAddTraits(tint == t ? .isSelected : [])
+    }
+}
+
 /// Back, title and one optional action.
 struct PageHeader<Trailing: View>: View {
     @EnvironmentObject var model: AppModel
@@ -162,11 +194,11 @@ struct PageHeader<Trailing: View>: View {
                 Button { model.back() } label: {
                     HStack(spacing: 5) {
                         Image(systemName: "chevron.left").type(12, .semibold)
-                        Text(parent ?? "Today").type(13)
+                        Text(parent ?? model.parentTitle).type(13)
                     }
                     .foregroundStyle(Color.ink).frame(minHeight: 28).padding(.trailing, 8).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).accessibilityLabel("Back to \(parent ?? "Today")")
+                .buttonStyle(.plain).accessibilityLabel("Back to \(parent ?? model.parentTitle)")
                 Spacer()
                 trailing
             }
@@ -228,9 +260,10 @@ struct TaskRow: View {
             .accessibilityLabel(spoken)
             .accessibilityHint("Opens details")
         }
+        .overlay(alignment: .leading) { ColourBar(tint: item.color).offset(x: -8) }
     }
 
-    private var spoken: String { ([item.title] + [time].compactMap { $0 } + detail.map(\.text)).joined(separator: ", ") }
+    private var spoken: String { ([item.title] + [item.color?.name].compactMap { $0 } + [time].compactMap { $0 } + detail.map(\.text)).joined(separator: ", ") }
 }
 
 struct DetailLine: View {

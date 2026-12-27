@@ -24,7 +24,7 @@ struct VoiceView: View {
     private func bottom<C: View>(@ViewBuilder _ c: () -> C) -> some View {
         VStack(spacing: 6, content: c).padding(.horizontal, 20).padding(.bottom, 14)
     }
-    private func type() { model.endVoice(); model.focusCapture += 1 }
+    private func type() { model.endVoice(); model.typeInstead() }
 
     private var listening: some View {
         VStack(spacing: 0) {
@@ -37,18 +37,38 @@ struct VoiceView: View {
             .padding(.top, 14).accessibilityElement(children: .combine).accessibilityLabel("Listening. The microphone is on.")
             GeometryReader { g in
                 ScrollView {
+                    VStack(spacing: 0) {
                     Text(voice.words.isEmpty ? "Say one task or several. \u{201C}Submit the report at six, call Mum at eight tonight.\u{201D}" : voice.words)
                         .type(voice.words.isEmpty ? 14 : 17).lineSpacing(4).multilineTextAlignment(.center).foregroundStyle(voice.words.isEmpty ? Color.inkMuted : Color.ink)
-                        .padding(.horizontal, 28).frame(maxWidth: .infinity, minHeight: g.size.height, alignment: .top)
+                        .padding(.horizontal, 28)
+                    if !voice.found.isEmpty { found }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: g.size.height, alignment: .top)
                 }
                 .defaultScrollAnchor(.bottom).scrollBounceBehavior(.basedOnSize)
             }
             .padding(.top, 18).padding(.bottom, 16)
             bottom {
+                if !voice.found.isEmpty { Text("Finishes by itself when you pause").type(12).foregroundStyle(Color.inkMuted).padding(.bottom, 2) }
                 Button("Finish") { voice.finish(at: model.clock()) }.buttonStyle(PrimaryButton()).keyboardShortcut(.defaultAction)
                 Button("Type instead", action: type).buttonStyle(QuietButton())
             }
         }
+    }
+
+    /// What will be saved, growing with the words.
+    private var found: some View {
+        VStack(spacing: 6) {
+            ForEach(Array(voice.found.enumerated()), id: \.offset) { _, d in
+                HStack(spacing: 8) {
+                    Text(VoiceSession.sentence(d.title)).type(13).foregroundStyle(Color.ink).lineLimit(1)
+                    if let s = d.deadline ?? d.start { Text(model.words.due(s, now: model.now, full: true)).type(12, .medium, digits: true).foregroundStyle(Color.accentInk).lineLimit(1).fixedSize() }
+                }
+                .padding(.horizontal, 11).frame(minHeight: 28).background(Color.quietFill, in: .soft(8))
+            }
+        }
+        .padding(.horizontal, 28).padding(.top, 16)
+        .accessibilityElement(children: .combine).accessibilityLabel("\(voice.found.count) task\(voice.found.count == 1 ? "" : "s") so far")
     }
 
     private var review: some View {
@@ -71,7 +91,7 @@ struct VoiceView: View {
             .scrollBounceBehavior(.basedOnSize)
             bottom {
                 Button("Add \(n) task\(n == 1 ? "" : "s")") {
-                    if model.add(voice.lines.map(\.draft)) { model.endVoice(); model.path = [] }
+                    if model.add(voice.lines.map(\.draft)) { model.endVoice(); model.path = []; model.tab = .tasks; model.filter = .all; model.completed = false }
                 }
                 .buttonStyle(PrimaryButton()).keyboardShortcut(.defaultAction)
                 Button("Speak again") { voice.lines = []; voice.listen() }.buttonStyle(QuietButton())
@@ -108,17 +128,35 @@ struct VoiceView: View {
         .padding(.horizontal, 20)
     }
 
-    private func failed(_ why: String) -> some View {
-        VStack(spacing: 10) {
+    private func failed(_ why: Trouble) -> some View {
+        let (title, text): (String, String?) = {
+            switch why {
+            case .dictation: return ("Dictation is off on this Mac", "Grove uses it to understand speech. Turn it on in Keyboard settings, under Dictation, and add \((Settings.voices.first { $0.0 == model.settings.voice }?.1 ?? "your language").replacingOccurrences(of: ", mixed", with: "")) there.")
+            case .refused(let pane): return (pane == "Privacy_Microphone" ? "The microphone is off for Grove" : "Speech recognition is off for Grove", "Allow it in Privacy & Security, then try again.")
+            case .other(let s): return (s, nil)
+            }
+        }()
+        return VStack(spacing: 8) {
             Spacer()
-            Image(systemName: "mic.slash").type(22).foregroundStyle(Color.inkMuted)
-            Text(why).type(14).foregroundStyle(Color.ink).multilineTextAlignment(.center).padding(.horizontal, 32)
+            Image(systemName: "mic.slash").type(22).foregroundStyle(Color.inkMuted).padding(.bottom, 4)
+            Text(title).type(text == nil ? 14 : 17, text == nil ? .regular : .medium).foregroundStyle(Color.ink).multilineTextAlignment(.center)
+            if let text { Text(text).type(13).foregroundStyle(Color.inkMuted).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true) }
             Spacer()
             bottom {
-                Button("Type instead", action: type).buttonStyle(PrimaryButton())
-                Button("Try again") { voice.begin() }.buttonStyle(QuietButton())
+                if let u = why.settings {
+                    Button(why == .dictation ? "Open Keyboard settings" : "Open Privacy settings") { model.stepAside(); NSWorkspace.shared.open(u) }.buttonStyle(PrimaryButton())
+                    HStack(spacing: 4) {
+                        Button("Try again") { voice.begin() }.buttonStyle(QuietButton())
+                        Button("Type instead", action: type).buttonStyle(QuietButton())
+                    }
+                } else {
+                    Button("Type instead", action: type).buttonStyle(PrimaryButton())
+                    Button("Try again") { voice.begin() }.buttonStyle(QuietButton())
+                }
             }
+            .padding(.horizontal, -32)
         }
+        .padding(.horizontal, 32)
     }
 }
 

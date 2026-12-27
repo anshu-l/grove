@@ -13,7 +13,7 @@ struct SettingsView: View {
     enum Question { case unpair, erase }
 
     var body: some View {
-        PageHeader(title: "Settings", parent: "More")
+        PageHeader(title: "Settings")
         FittedScroll(cue: true) {
             VStack(alignment: .leading, spacing: 0) {
                 group("Sync") {
@@ -49,8 +49,8 @@ struct SettingsView: View {
                 }
                 group("Voice") {
                     line("Language") {
-                        pick(["en-IN": "English (India), mixed", "hi-IN": "Hindi", "en-US": "English (US)", "en-GB": "English (UK)"][model.settings.voice] ?? model.settings.voice) {
-                            ForEach([("en-IN", "English (India), mixed"), ("hi-IN", "Hindi"), ("en-US", "English (US)"), ("en-GB", "English (UK)")], id: \.0) { id, name in
+                        pick(Settings.voices.first { $0.0 == model.settings.voice }?.1 ?? model.settings.voice) {
+                            ForEach(Settings.voices, id: \.0) { id, name in
                                 Button(name) { model.settings.voice = id; model.settings.serverSpeechAllowed = false }
                             }
                         }
@@ -58,18 +58,18 @@ struct SettingsView: View {
                 }
                 group("Desktop widget") {
                     toggle("Show on the desktop", $model.settings.widgetShown)
-                    line("Size") { pick(model.settings.widgetLarge ? "Large, 7 deadlines" : "Compact, 5 deadlines") {
-                        Button("Compact, 5 deadlines") { model.settings.widgetLarge = false }
-                        Button("Large, 7 deadlines") { model.settings.widgetLarge = true }
+                    line("Size") { pick(model.settings.widgetLarge ? "Large, 8 tasks" : "Compact, 5 tasks") {
+                        Button("Compact, 5 tasks") { model.settings.widgetLarge = false }
+                        Button("Large, 8 tasks") { model.settings.widgetLarge = true }
                     } }
-                    hint("Drag it anywhere. To keep a list off the widget, open Lists.")
+                    hint(model.settings.widgetShown ? "Drag it by its title. To keep a list off the small widget, open Lists." : "\(model.settings.hotKey.label) still brings it up, and so does opening Grove again.")
                 }
                 group("Appearance") {
                     line("Look") { pick(model.settings.mode.rawValue.capitalized) { ForEach(Settings.Mode.allCases, id: \.self) { m in Button(m.rawValue.capitalized) { model.settings.mode = m } } } }
                     line("Text size") { pick(sizes.first { $0.1 == model.settings.textScale }?.0 ?? "Custom") { ForEach(sizes, id: \.1) { s in Button(s.0) { model.settings.textScale = s.1 } } } }
                 }
                 group("This Mac") {
-                    line("Shortcut to open Grove") { HotKeyField(key: $model.settings.hotKey) }
+                    line("Shortcut for the widget") { HotKeyField(key: $model.settings.hotKey) }
                     toggle("Open at login", Binding(get: { login }, set: { on in
                         do { on ? try SMAppService.mainApp.register() : try SMAppService.mainApp.unregister() } catch { note = "macOS did not allow it. Move Grove to Applications and try again." }
                         login = SMAppService.mainApp.status == .enabled
@@ -143,7 +143,8 @@ struct SettingsView: View {
     }
     private func importFile() {
         let p = NSOpenPanel()
-        p.allowedContentTypes = [.json]
+        p.allowedContentTypes = [.json, .gzip]
+        p.directoryURL = model.store.backupFolder
         guard let u = ask(p) else { return }
         do { note = "Imported \(try model.store.importJSON(Data(contentsOf: u))) records. Newer edits here were kept." } catch { note = "That file is not a Grove export. Nothing was changed." }
     }
@@ -155,7 +156,7 @@ struct PairView: View {
 
     var body: some View {
         let new = model.sync.phones.first { !known.contains($0.id) }
-        PageHeader(title: "Pair a phone", parent: model.path.count > 1 ? model.path[model.path.count - 2].title(model) : nil)
+        PageHeader(title: "Pair a phone")
         FittedScroll {
             VStack(alignment: .leading, spacing: 14) {
                 if let new {
