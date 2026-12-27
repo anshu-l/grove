@@ -91,10 +91,9 @@ public struct Stamp: Hashable, Sendable, CustomStringConvertible {
     }
 
     public init(_ date: Date, in zone: TimeZone = .current) {
-        var c = Calendar(identifier: .gregorian)
-        c.timeZone = zone
-        let p = c.dateComponents([.year, .month, .day, .hour, .minute], from: date)
-        self.init(day: Day(p.year!, p.month!, p.day!), minute: p.hour! * 60 + p.minute!)
+        let s = Int(date.timeIntervalSince1970.rounded(.down)) + zone.secondsFromGMT(for: date)
+        let day = Int((Double(s) / 86400).rounded(.down))
+        self.init(day: Day(n: day), minute: (s - day * 86400) / 60)
     }
 }
 
@@ -108,5 +107,11 @@ public enum Instant {
         return f
     }()
     public static func text(_ d: Date) -> String { format.string(from: d) }
-    public static func date(_ s: String?) -> Date? { s.flatMap(format.date(from:)) }
+    /// Read by hand: history reads thousands of these.
+    public static func date(_ s: String?) -> Date? {
+        guard let s, s.utf8.count == 20, s.hasSuffix("Z"), let d = Day(String(s.prefix(10))) else { return s.flatMap(format.date(from:)) }
+        let t = s.dropFirst(11).dropLast().split(separator: ":", omittingEmptySubsequences: false).map { Int($0) ?? -1 }
+        guard t.count == 3, (0..<24).contains(t[0]), (0..<60).contains(t[1]), (0..<60).contains(t[2]) else { return nil }
+        return Date(timeIntervalSince1970: Double(d.n * 86400 + t[0] * 3600 + t[1] * 60 + t[2]))
+    }
 }

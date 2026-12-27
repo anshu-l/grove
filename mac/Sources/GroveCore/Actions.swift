@@ -34,6 +34,7 @@ public extension Store {
                 if let x = d.deadline { f["deadline"] = .string(x.description) }
                 if let x = d.duration { f["duration"] = .of(x) }
                 if d.high { f["prio"] = 1 }
+                if let x = d.color { f["color"] = .string(x.rawValue) }
                 if let x = d.rule { f["repeat"] = x.json }
                 if let x = d.notes, !x.isEmpty { f["notes"] = .string(x) }
                 if let name = d.list { f["list"] = .string(listID(named: name, in: e)) }
@@ -81,6 +82,9 @@ public extension Store {
 
     static let templated = ["title", "notes", "list", "prio", "start", "deadline", "duration", "reminders", "repeat", "rank"]
 
+    /// Colour and place in the list belong to one task and are never asked about.
+    static let untemplated: Set<String> = ["color", "order"]
+
     /// `.one` keeps the original values aside, so the next occurrence goes back to them.
     @discardableResult
     func change(_ id: String, _ set: [String: JSON], _ scope: Scope = .future) -> Undo {
@@ -90,6 +94,7 @@ public extension Store {
 
     private func scoped(_ r: Record, _ set: [String: JSON], _ scope: Scope) -> [String: JSON] {
         var set = set
+        if set.keys.allSatisfy(Store.untemplated.contains) { return set }
         // With originals kept aside the series goes on, even if this one no longer repeats.
         if Repeat(r["repeat"]) != nil || r["template"].object != nil {
             var kept = r["template"].object
@@ -122,6 +127,10 @@ public extension Store {
         edit { e in for (n, id) in ids.enumerated() { if let r = records[id] { e.set(id, r.type, ["rank": .of(n + 1)]) } } }
     }
 
+    /// Saves a drag in the Deadlines list.
+    @discardableResult
+    func place(_ order: [String: Double]) -> Undo { edit { e in for (id, n) in order { if let r = records[id] { e.set(id, r.type, ["order": .number(n)]) } } } }
+
     func addStep(_ task: String, _ title: String) -> Undo {
         edit { $0.set(Store.newID(), "step", ["task": .string(task), "title": .string(title), "rank": .number((steps(task).last?.rank ?? 0) + 1)]) }
     }
@@ -151,6 +160,7 @@ public struct Draft: Equatable, Sendable {
     public var duration: Int?
     public var high = false
     public var list: String?
+    public var color: Tint?
     public var rule: Repeat?
     /// The hour was a guess (no am or pm was said).
     public var guess = false

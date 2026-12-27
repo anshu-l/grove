@@ -3,12 +3,12 @@ import Foundation
 private func rank(_ a: Double?, _ b: Double?) -> Int { let x = a ?? .infinity, y = b ?? .infinity; return x == y ? 0 : x < y ? -1 : 1 }
 private func text(_ a: String?, _ b: String?) -> Int { let x = a ?? "~", y = b ?? "~"; return x == y ? 0 : x < y ? -1 : 1 }
 private func before(_ steps: Int...) -> Bool { (steps.first { $0 != 0 } ?? 0) < 0 }
-private func tie(_ a: Item, _ b: Item) -> Int {
+func tie(_ a: Item, _ b: Item) -> Int {
     if a.high != b.high { return a.high ? -1 : 1 }
     let c = text(a.created.isEmpty ? nil : a.created, b.created.isEmpty ? nil : b.created)
     return c != 0 ? c : text(a.id, b.id)
 }
-private extension Stamp {
+extension Stamp {
     /// A whole day ends at 24:00.
     var end: Int { day.n * 1440 + (minute ?? 1440) }
 }

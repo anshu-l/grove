@@ -26,6 +26,9 @@ public struct Item: Identifiable, Equatable, Sendable {
     public var rule: Repeat?
     public var reminders: [Reminder]
     public var rank: Double?
+    /// Place in the Deadlines list, only after a drag.
+    public var order: Double?
+    public var color: Tint?
     public var done: String?
     public var snooze: String?
     public var series: String?
@@ -45,6 +48,8 @@ public struct Item: Identifiable, Equatable, Sendable {
         rule = Repeat(r["repeat"])
         reminders = (r["reminders"].array ?? []).compactMap(Reminder.init)
         rank = r["rank"].double
+        order = r["order"].double.flatMap { $0.isFinite ? $0 : nil }
+        color = r["color"].string.flatMap(Tint.init)
         done = r["done"].string
         snooze = r["snooze"].string
         series = r["series"].string

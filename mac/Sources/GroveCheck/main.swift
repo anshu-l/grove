@@ -21,6 +21,7 @@ let folder = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.
 }
 
 await section("logic") { logicChecks() }
+await section("deadlines") { try deadlineChecks() }
 await section("store") { try storeChecks() }
 await section("safety") { try safetyChecks() }
 await section("crypto") { cryptoChecks() }

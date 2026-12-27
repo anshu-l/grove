@@ -77,6 +77,8 @@ public enum Series {
         var out = Record(id: "\(series):\(date)", type: "task")
         func put(_ name: String, _ v: JSON, _ t: String) { if !v.isNull { out.f[name] = Field(v: v, t: t, b: t) } }
         for name in copied { if let x = from(name) { put(name, x.v, x.t) } }
+        // Colour carries on but is never part of "only this one": it always comes from the task itself. `order` does not carry.
+        if let x = task.f["color"] { put("color", x.v, x.t) }
         let moved = [from("start")?.t, from("deadline")?.t].compactMap { $0 }.max() ?? zero
         for (name, s) in [("start", start), ("deadline", deadline)] {
             if let s { put(name, .string(Stamp(day: s.day + (date.n - anchor.n), minute: s.minute).description), moved) }
