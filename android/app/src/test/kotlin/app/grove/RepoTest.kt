@@ -14,6 +14,8 @@ import app.grove.core.Repeat
 import app.grove.core.Reminder
 import app.grove.core.TASK
 import app.grove.core.add
+import app.grove.core.TaskColor
+import app.grove.core.color
 import app.grove.core.complete
 import app.grove.core.delete
 import app.grove.core.done
@@ -69,6 +71,24 @@ class RepoTest {
         val ask = second.ask(true)
         assertEquals("e1:7", ask.since)
         assertEquals(listOf("b"), ask.records.map { it.id })
+    }
+
+    /** What Grove 1.0 wrote, without the colour and order that came later. */
+    @Test
+    fun `the file of the first version opens with everything in it`() = runBlocking {
+        app.openOrCreateDatabase("test.db", 0, null).use { db ->
+            db.execSQL("CREATE TABLE record (id TEXT PRIMARY KEY, json TEXT NOT NULL, known TEXT NOT NULL, lost TEXT NOT NULL) WITHOUT ROWID")
+            db.execSQL("CREATE TABLE meta (name TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID")
+            val t = "000001a2b3c4d-0000-phone"
+            val record = Record("old", TASK, mapOf("title" to Field(json("Buy milk"), t, ""), "deadline" to Field(json("2026-12-30"), t, "")))
+            db.execSQL("INSERT INTO record VALUES (?, ?, '{}', '{}')", arrayOf("old", record.toJson().toString()))
+            db.version = 1
+        }
+        val repo = open()
+        assertEquals("Buy milk", repo.load().task("old")?.title)
+        assertNull(repo.task("old")?.color)
+        repo.apply(listOf(Edit("old", TASK, mapOf("color" to json("red")))))
+        assertEquals(TaskColor.Red, open().load().task("old")?.color)
     }
 
     @Test

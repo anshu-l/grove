@@ -101,7 +101,7 @@ fun MineTab(s: Snapshot, now: LocalDateTime, padding: PaddingValues) {
             Row(Modifier.page().padding(start = 20.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("$year", Modifier.semantics { heading() }, tokens.ink, style = Type.screen)
-                    val met = listOfNotNull("${y.total} done", if (y.onTime > 0) "${y.onTime} on time" else null, if (y.late > 0) "${y.late} late" else null)
+                    val met = listOfNotNull("${y.total}\u00A0done", if (y.onTime > 0) "${y.onTime}\u00A0on\u00A0time" else null, if (y.late > 0) "${y.late}\u00A0late" else null)
                     Text(met.joinToString(DOT), color = tokens.muted, style = Type.small)
                 }
                 IconAction(R.drawable.ic_back, "Previous year", { turn(year - 1) }, enabled = year > firstYear)

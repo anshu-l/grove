@@ -1,9 +1,17 @@
 # Grove for Android
 
-One personal task list: the next deadlines on the home screen, new tasks by voice or one typed line, and direct sync with a Mac on the same Wi-Fi. Kotlin, Jetpack Compose, plain SQLite. Android 8 and later.
+One personal task list: what is due on the home screen, new tasks by voice or one typed line, a calendar, a yearly heatmap of what you finished, and direct sync with a Mac on the same Wi-Fi. Kotlin, Jetpack Compose, plain SQLite. Android 8 and later.
 
 - `core/`: the rules, without Android: records, clock, merge, repeats, what Today shows, understanding text, encryption and the sync exchange. Judged by the shared fixtures in `../core/fixtures`.
 - `app/`: storage, screens, widgets, reminders, speech, finding the Mac.
+
+## Use
+
+- **Tasks** opens with the plan for today. The chips above it show All, Tomorrow, Next week and Completed. In All, Tomorrow and Next week, hold a task and drag it to change the order; the home-screen widgets and the Mac follow it.
+- **Calendar** puts every task on the day it is due. Pick a day and type: a task that names no day of its own lands there.
+- **Mine** counts what you finished. Tap a square of the year to see that day, each task with its deadline and whether it was met.
+- **Colours**: red for urgent, orange for important, blue and green as you like. Choose one while typing or in a task.
+- Everything else (lists, search, reminders, sync, settings) is under the three dots.
 
 ## Build
 
@@ -27,6 +35,8 @@ Make your own release key once, keep it and its password safe and out of this fo
 ## When storage goes wrong
 
 A row that cannot be read is skipped and left in the file. A damaged database is renamed to `grove.db-damaged-<time>` and Today says so; pairing again or importing an export brings the tasks back. A file from a newer version of Grove is not opened or changed.
+
+A task takes about a kilobyte. The app keeps no pictures, recordings or logs.
 
 ## Permissions
 

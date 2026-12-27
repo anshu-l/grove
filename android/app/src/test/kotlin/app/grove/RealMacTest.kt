@@ -14,7 +14,11 @@ import app.grove.core.Repeat
 import app.grove.core.Snapshot
 import app.grove.core.SyncEngine
 import app.grove.core.TASK
+import app.grove.core.TaskColor
 import app.grove.core.add
+import app.grove.core.color
+import app.grove.core.deadlines
+import app.grove.core.drag
 import app.grove.core.complete
 import app.grove.core.delete
 import app.grove.core.done
@@ -136,6 +140,8 @@ class RealMacTest {
         assertEquals(mine.keys, theirs.keys)
         for ((id, r) in mine) assertEquals(r, theirs[id])
         assertEquals(snap.open.map { it.id }.toSet(), mac.texts("open"))
+        // The Deadlines list, in the same order.
+        assertEquals(snap.deadlines().map { it.id }, mac.getValue("list").jsonArray.map { it.jsonPrimitive.content })
         return mac.texts("notes")
     }
 
@@ -202,6 +208,16 @@ class RealMacTest {
         val milk = snap.named("Buy oat milk").id
         val here = phone.lost.value[milk]?.lost?.get("title")?.v
         assertTrue("$here / $notes", here == json("Buy milk and eggs") || "$milk title \"Buy milk and eggs\"" in notes)
+
+        // Colours and an order made by hand cross in both directions.
+        closedMac { tell("set", "Gym", """{"color":"blue"}""") }
+        edit("Report", "color" to json("red"))
+        val rows = snap.deadlines().map { it.id }
+        runBlocking { phone.change { drag(rows, named("Report").id, 0) } }
+        sync()
+        assertSame()
+        assertEquals(TaskColor.Blue to TaskColor.Red, snap.named("Gym").color to snap.named("Report").color)
+        assertEquals(listOf(snap.named("Report").id) + rows.filter { it != snap.named("Report").id }, snap.deadlines().map { it.id })
 
         // Nothing changes by meeting again.
         val before = snap.records

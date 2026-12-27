@@ -40,7 +40,8 @@ func json(_ s: String) -> JSON { try! JSON.parse(Data(s.utf8)) }
         // What is stored, and what a person sees.
         let open = store.items.filter { $0.done == nil }.map { JSON.string($0.id) }
         let notes = store.conflicts.flatMap { r in r.value.map { JSON.string("\(r.key) \($0.field) \($0.v.text)") } }
-        let all = JSON.object(["records": .array(store.records.values.map(\.json)), "open": .array(open), "notes": .array(notes)])
+        let list = Deadlines.list(store.items, now: Stamp("2026-01-01T00:00")!).map { JSON.string($0.id) }
+        let all = JSON.object(["list": .array(list), "records": .array(store.records.values.map(\.json)), "open": .array(open), "notes": .array(notes)])
         print("dump\t" + String(decoding: all.data(), as: UTF8.self))
         return
     case "quit": exit(0)

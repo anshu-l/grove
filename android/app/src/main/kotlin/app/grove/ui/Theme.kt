@@ -56,12 +56,12 @@ data class Tokens(
 val Light = Tokens(
     Color(0xFFF6F5F0), Color(0xFFFFFFFF), Color(0xFF17211C), Color(0xFF4F5E56), Color(0xFFDDE3DE),
     Color(0xFF1A6650), Color(0xFFFFFFFF), Color(0xFFDFF0E8), Color(0xFFA03F0E),
-    Color(0xFFC8372D), Color(0xFFC77A14), Color(0xFF2F6FB5), Color(0xFF5B9636),
+    Color(0xFFC9412F), Color(0xFFD98A1F), Color(0xFF3A73C2), Color(0xFF3E9A5F),
 )
 val Dark = Tokens(
     Color(0xFF111714), Color(0xFF1C2521), Color(0xFFEEF4F0), Color(0xFFA6B5AC), Color(0xFF2E3A34),
     Color(0xFF6FC3A0), Color(0xFF0E1A15), Color(0xFF1F3B30), Color(0xFFF2A67E),
-    Color(0xFFF07F76), Color(0xFFEDB25E), Color(0xFF82B4E8), Color(0xFF9CCB74),
+    Color(0xFFF0796A), Color(0xFFF0B45E), Color(0xFF82B1F2), Color(0xFF86D39B),
 )
 
 private val LocalTokens = staticCompositionLocalOf { Light }
