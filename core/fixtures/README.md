@@ -137,3 +137,11 @@ Safety:
 - Once a day let the phone send `since: ""`. It costs little and repairs anything a restored backup made the two miss.
 
 Stand-ins for testing: `node dev-mac.mjs` prints a pair link; `node dev-phone.mjs "<link>" list|add|done|sync|watch`. See the top of each file.
+
+## deadlines.json
+The Deadlines list, its filters, dragging, history and heatmap. Reference code: `../src/deadlines.js`.
+- Two task fields. `color`: `red` (urgent), `orange` (important), `blue`, `green`, or null. `order`: a number, set only by dragging in the Deadlines list. `color` is copied to the next
+  occurrence of a repeating task, from the task itself and never from `template`; `order` is not copied. Neither is part of "only this one".
+- Due = deadline, else start. A date without a time counts as the end of its day. Filters are exclusive: Today (overdue, earlier, today), Tomorrow, Next week (2 to 7 days ahead).
+- `move` gives the `order` values to write after a drag. `rows` is the whole list, `visible` the ids on screen.
+- Heatmap days are local days. Leave out `extraOccurrences` before all of this.

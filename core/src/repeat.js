@@ -63,6 +63,8 @@ export function nextOccurrence(task, today) {
   const f = {}
   const put = (name, value, t) => { if (value !== null) f[name] = { v: value, t, b: t } }
   for (const name of COPIED) put(name, v(name), from(name)?.t)
+  // Colour carries on but is never part of "only this one": it is always taken from the task itself. `order` does not carry.
+  put('color', val(task, 'color') ?? null, task.f.color?.t)
   const moved = [from('start')?.t, from('deadline')?.t].filter(Boolean).sort().pop()
   if (start) put('start', move(start), moved)
   if (deadline) put('deadline', move(deadline), moved)

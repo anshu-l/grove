@@ -113,3 +113,39 @@ Secrets live in the Keychain / Android Keystore-wrapped storage; excluded from e
 - No publishing, deploying, pushing, account creation, purchases, or accepting licences. No changes to system settings or privacy permissions.
 - No names, emails or keys in code. 8 GB Mac: one heavy build at a time, limited workers.
 - Test for real; report what was not tested. Keep code small and plain; few dependencies.
+
+## 8. Widget-first update (version 4)
+
+Asked for by the user from a hand sketch. It adds to the sections above; where they disagree, this wins. **Everything already there stays**, including the menu bar panel and its look.
+Data rules: `core/fixtures/deadlines.json` and its README section (colour, order, filters, history, heatmap).
+
+### Mac: the widget is the main way to use Grove
+It must be possible to do everyday work without the menu bar panel. One window on the desktop with two sizes.
+
+**Resting (compact), on the desktop behind other windows**
+- Title "Deadlines"; filter chips with counts: All, Today, Tomorrow, Next week.
+- Rows: colour bar (if coloured), tick, title, due at the right ("5 pm", "Tomorrow", "Wed", "12 Jan", overdue in the attention colour). **Every open task appears**, undated ones at the end, so anything added anywhere shows up here at once.
+- Drag a row up or down to reorder, in place. The window itself moves by its header only, never by a row.
+- Right-click a row (and a visible control in details): colour (four swatches + none), when, open, delete. Colour must also be reachable without right-click.
+- "+" opens an add field inside the widget: typed text with the usual understanding, quick chips Today / Tomorrow / Next week / pick a date, colour swatches. Return adds. Mic beside it.
+- "+N more" and the title open the expanded size. Ticking shows Undo in the widget.
+
+**Expanded** (same window grows, stays inside the screen; a collapse button and Esc return)
+- Bottom bar: **Tasks**, **Calendar**, **Mine**, and a "+" button.
+- Tasks: chips All, Today, Tomorrow, Next week, and Completed (history by day, newest first, can be un-ticked). Rows as above, with drag.
+- Calendar: month grid, Monday first, month arrows and "Today"; each day shows up to three dots in task colours (accent when uncoloured) or a count. Picking a day lists its tasks (open and done) and offers "Add on this day". Tasks land on their due day by themselves.
+- Mine: two summary boxes (done this month; current streak, best streak), then the **yearly heatmap**: weekdays down, weeks across, month names along the bottom, year arrows, five levels of the accent colour. Picking a day lists what was completed that day, with its deadline and whether it was on time. Month totals below. A small gear gives settings, phone pairing and Quit, so the menu bar is never needed.
+- Task details, voice review and settings open inside the expanded widget, reusing the existing pages.
+
+**Option+G** (new default, replaces the old shortcut, changeable): raises the widget above other windows, expanded, with the add field focused. Option+G again, Esc, or clicking elsewhere sends it back to the desktop. If the widget is hidden, Option+G shows it. Saved settings that still hold the old default move to the new one.
+
+**Also**
+- Open at login: on by default for a new install, with the switch in settings (the widget should be there after a restart).
+- Voice: when macOS Dictation is off, say so plainly with a button that opens Keyboard settings, and "Try again". Show the words as they arrive and the tasks found so far; finish by itself after about 3 s of silence once something was said.
+- Storage: keep Grove's folder small: cap and checkpoint the SQLite WAL, compress backups, keep 7. Report the measured size. No images or logs stored.
+
+### Phone
+- The same colours (rows, details, capture, both home-screen widgets), a bottom bar **Tasks / Calendar / Mine**, filter chips All / Today / Tomorrow / Next week / Completed on Tasks (the current Today screen stays, as the default view of Tasks), drag in the filtered list, calendar and heatmap as on the Mac. Home-screen widgets order tasks as `list` does and cannot be dragged (Android does not allow it).
+
+### Sync after the Mac was closed
+With the phone app closed and both on the same Wi-Fi, opening Grove on the Mac must sync both ways within about 30 seconds, with nothing to tap on the phone (Instant updates on). The same after the phone rejoins the Wi-Fi. Test it: quit the Mac app, write on both sides, reopen, check both stores.

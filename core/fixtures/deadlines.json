@@ -1,0 +1,983 @@
+{
+ "now": "2026-12-27T10:00",
+ "lists": [
+  {
+   "why": "by due date: a date counts as the end of its day, no date last, done and deleted left out",
+   "tasks": [
+    {
+     "id": "late",
+     "title": "late",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2026-12-25"
+    },
+    {
+     "id": "passed",
+     "title": "passed",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2026-12-27T09:00"
+    },
+    {
+     "id": "old",
+     "title": "old",
+     "created": "2026-12-01T00:00:00Z",
+     "start": "2026-12-26"
+    },
+    {
+     "id": "five",
+     "title": "five",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2026-12-27T17:00"
+    },
+    {
+     "id": "day",
+     "title": "day",
+     "created": "2026-12-01T00:00:00Z",
+     "start": "2026-12-27"
+    },
+    {
+     "id": "tom",
+     "title": "tom",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2026-12-28"
+    },
+    {
+     "id": "wed",
+     "title": "wed",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2026-12-30T09:00"
+    },
+    {
+     "id": "seventh",
+     "title": "seventh",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-03"
+    },
+    {
+     "id": "eighth",
+     "title": "eighth",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-04"
+    },
+    {
+     "id": "someday",
+     "title": "someday",
+     "created": "2026-12-01T00:00:00Z"
+    },
+    {
+     "id": "done",
+     "title": "done",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2026-12-27",
+     "done": "2026-12-27T04:00:00Z"
+    },
+    {
+     "id": "gone",
+     "title": "gone",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2026-12-27",
+     "deleted": true
+    }
+   ],
+   "list": [
+    "late",
+    "old",
+    "passed",
+    "five",
+    "day",
+    "tom",
+    "wed",
+    "seventh",
+    "eighth",
+    "someday"
+   ],
+   "buckets": {
+    "late": "overdue",
+    "passed": "overdue",
+    "old": "earlier",
+    "five": "today",
+    "day": "today",
+    "tom": "tomorrow",
+    "wed": "week",
+    "seventh": "week",
+    "eighth": "later",
+    "someday": "none"
+   },
+   "today": [
+    "late",
+    "old",
+    "passed",
+    "five",
+    "day"
+   ],
+   "tomorrow": [
+    "tom"
+   ],
+   "week": [
+    "wed",
+    "seventh"
+   ]
+  },
+  {
+   "why": "same due time: priority first, then created, then id",
+   "tasks": [
+    {
+     "id": "b",
+     "title": "b",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2026-12-28"
+    },
+    {
+     "id": "a",
+     "title": "a",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2026-12-28"
+    },
+    {
+     "id": "p",
+     "title": "p",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2026-12-28",
+     "prio": 1
+    },
+    {
+     "id": "n",
+     "title": "n",
+     "created": "2026-11-01T00:00:00Z",
+     "deadline": "2026-12-28"
+    }
+   ],
+   "list": [
+    "p",
+    "n",
+    "a",
+    "b"
+   ]
+  },
+  {
+   "why": "dragged tasks keep their order; a new one goes before the first later due date",
+   "tasks": [
+    {
+     "id": "x",
+     "title": "x",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-04",
+     "order": 1024
+    },
+    {
+     "id": "y",
+     "title": "y",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2026-12-28",
+     "order": 2048
+    },
+    {
+     "id": "z",
+     "title": "z",
+     "created": "2026-12-01T00:00:00Z",
+     "order": 3072
+    },
+    {
+     "id": "new",
+     "title": "new",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2026-12-30"
+    },
+    {
+     "id": "loose",
+     "title": "loose",
+     "created": "2026-12-01T00:00:00Z"
+    }
+   ],
+   "list": [
+    "new",
+    "x",
+    "y",
+    "z",
+    "loose"
+   ]
+  },
+  {
+   "why": "a date far off goes before an undated dragged task",
+   "tasks": [
+    {
+     "id": "x",
+     "title": "x",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2026-12-28",
+     "order": 1024
+    },
+    {
+     "id": "z",
+     "title": "z",
+     "created": "2026-12-01T00:00:00Z",
+     "order": 2048
+    },
+    {
+     "id": "new",
+     "title": "new",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-03-01"
+    }
+   ],
+   "list": [
+    "x",
+    "new",
+    "z"
+   ]
+  }
+ ],
+ "moves": [
+  {
+   "why": "first drag numbers the whole list: the fifth goes to the top",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "a",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-01"
+    },
+    {
+     "id": "b",
+     "title": "b",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-02"
+    },
+    {
+     "id": "c",
+     "title": "c",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-03"
+    },
+    {
+     "id": "d",
+     "title": "d",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-04"
+    },
+    {
+     "id": "e",
+     "title": "e",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-05"
+    }
+   ],
+   "visible": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e"
+   ],
+   "id": "e",
+   "to": 0,
+   "write": {
+    "e": 1024,
+    "a": 2048,
+    "b": 3072,
+    "c": 4096,
+    "d": 5120
+   },
+   "after": [
+    "e",
+    "a",
+    "b",
+    "c",
+    "d"
+   ]
+  },
+  {
+   "why": "later drags write only the dragged task",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "a",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-01",
+     "order": 1024
+    },
+    {
+     "id": "b",
+     "title": "b",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-02",
+     "order": 2048
+    },
+    {
+     "id": "c",
+     "title": "c",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-03",
+     "order": 3072
+    },
+    {
+     "id": "d",
+     "title": "d",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-04",
+     "order": 4096
+    },
+    {
+     "id": "e",
+     "title": "e",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-05",
+     "order": 5120
+    }
+   ],
+   "visible": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e"
+   ],
+   "id": "e",
+   "to": 1,
+   "write": {
+    "e": 1536
+   },
+   "after": [
+    "a",
+    "e",
+    "b",
+    "c",
+    "d"
+   ]
+  },
+  {
+   "why": "to the top",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "a",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-01",
+     "order": 1024
+    },
+    {
+     "id": "b",
+     "title": "b",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-02",
+     "order": 2048
+    },
+    {
+     "id": "c",
+     "title": "c",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-03",
+     "order": 3072
+    },
+    {
+     "id": "d",
+     "title": "d",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-04",
+     "order": 4096
+    },
+    {
+     "id": "e",
+     "title": "e",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-05",
+     "order": 5120
+    }
+   ],
+   "visible": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e"
+   ],
+   "id": "c",
+   "to": 0,
+   "write": {
+    "c": 0
+   },
+   "after": [
+    "c",
+    "a",
+    "b",
+    "d",
+    "e"
+   ]
+  },
+  {
+   "why": "to the bottom",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "a",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-01",
+     "order": 1024
+    },
+    {
+     "id": "b",
+     "title": "b",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-02",
+     "order": 2048
+    },
+    {
+     "id": "c",
+     "title": "c",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-03",
+     "order": 3072
+    },
+    {
+     "id": "d",
+     "title": "d",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-04",
+     "order": 4096
+    },
+    {
+     "id": "e",
+     "title": "e",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-05",
+     "order": 5120
+    }
+   ],
+   "visible": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e"
+   ],
+   "id": "b",
+   "to": 4,
+   "write": {
+    "b": 6144
+   },
+   "after": [
+    "a",
+    "c",
+    "d",
+    "e",
+    "b"
+   ]
+  },
+  {
+   "why": "inside a filtered view: lands just before the shown row, hidden rows stay put",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "a",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-01",
+     "order": 1024
+    },
+    {
+     "id": "b",
+     "title": "b",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-02",
+     "order": 2048
+    },
+    {
+     "id": "c",
+     "title": "c",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-03",
+     "order": 3072
+    },
+    {
+     "id": "d",
+     "title": "d",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-04",
+     "order": 4096
+    },
+    {
+     "id": "e",
+     "title": "e",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-05",
+     "order": 5120
+    }
+   ],
+   "visible": [
+    "b",
+    "d",
+    "e"
+   ],
+   "id": "e",
+   "to": 1,
+   "write": {
+    "e": 3584
+   },
+   "after": [
+    "a",
+    "b",
+    "c",
+    "e",
+    "d"
+   ]
+  },
+  {
+   "why": "inside a filtered view, to its end",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "a",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-01",
+     "order": 1024
+    },
+    {
+     "id": "b",
+     "title": "b",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-02",
+     "order": 2048
+    },
+    {
+     "id": "c",
+     "title": "c",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-03",
+     "order": 3072
+    },
+    {
+     "id": "d",
+     "title": "d",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-04",
+     "order": 4096
+    },
+    {
+     "id": "e",
+     "title": "e",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-05",
+     "order": 5120
+    }
+   ],
+   "visible": [
+    "a",
+    "b",
+    "d"
+   ],
+   "id": "a",
+   "to": 2,
+   "write": {
+    "a": 4608
+   },
+   "after": [
+    "b",
+    "c",
+    "d",
+    "a",
+    "e"
+   ]
+  },
+  {
+   "why": "dropped where it was",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "a",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-01",
+     "order": 1024
+    },
+    {
+     "id": "b",
+     "title": "b",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-02",
+     "order": 2048
+    },
+    {
+     "id": "c",
+     "title": "c",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-03",
+     "order": 3072
+    },
+    {
+     "id": "d",
+     "title": "d",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-04",
+     "order": 4096
+    },
+    {
+     "id": "e",
+     "title": "e",
+     "created": "2026-12-01T00:00:00Z",
+     "deadline": "2027-01-05",
+     "order": 5120
+    }
+   ],
+   "visible": [
+    "a",
+    "b",
+    "c"
+   ],
+   "id": "b",
+   "to": 1,
+   "write": {},
+   "after": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e"
+   ]
+  },
+  {
+   "why": "no room left between two neighbours: renumber",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "a",
+     "created": "2026-12-01T00:00:00Z",
+     "order": 1
+    },
+    {
+     "id": "b",
+     "title": "b",
+     "created": "2026-12-01T00:00:00Z",
+     "order": 1.0000000000000002
+    },
+    {
+     "id": "c",
+     "title": "c",
+     "created": "2026-12-01T00:00:00Z",
+     "order": 5
+    }
+   ],
+   "visible": [
+    "a",
+    "b",
+    "c"
+   ],
+   "id": "c",
+   "to": 1,
+   "write": {
+    "a": 1024,
+    "c": 2048,
+    "b": 3072
+   },
+   "after": [
+    "a",
+    "c",
+    "b"
+   ]
+  }
+ ],
+ "history": [
+  {
+   "why": "a day is the local day; on time means no later than the deadline",
+   "tz": "Asia/Kolkata",
+   "year": 2026,
+   "now": "2026-12-27T10:00",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "a",
+     "created": "2026-12-01T00:00:00Z",
+     "done": "2026-12-27T03:00:00Z",
+     "deadline": "2026-12-27"
+    },
+    {
+     "id": "b",
+     "title": "b",
+     "created": "2026-12-01T00:00:00Z",
+     "done": "2026-12-26T19:00:00Z",
+     "deadline": "2026-12-26"
+    },
+    {
+     "id": "c",
+     "title": "c",
+     "created": "2026-12-01T00:00:00Z",
+     "done": "2026-12-26T10:00:00Z"
+    },
+    {
+     "id": "d",
+     "title": "d",
+     "created": "2026-12-01T00:00:00Z",
+     "done": "2026-12-25T10:00:00Z",
+     "deadline": "2026-12-25T18:00"
+    },
+    {
+     "id": "e",
+     "title": "e",
+     "created": "2026-12-01T00:00:00Z",
+     "done": "2026-03-01T10:00:00Z"
+    },
+    {
+     "id": "f",
+     "title": "f",
+     "created": "2026-12-01T00:00:00Z",
+     "done": "2026-03-02T10:00:00Z"
+    },
+    {
+     "id": "g",
+     "title": "g",
+     "created": "2026-12-01T00:00:00Z",
+     "done": "2026-03-03T10:00:00Z"
+    },
+    {
+     "id": "h",
+     "title": "h",
+     "created": "2026-12-01T00:00:00Z",
+     "done": "2026-03-04T10:00:00Z"
+    },
+    {
+     "id": "old",
+     "title": "old",
+     "created": "2026-12-01T00:00:00Z",
+     "done": "2025-12-31T10:00:00Z"
+    },
+    {
+     "id": "x",
+     "title": "x",
+     "created": "2026-12-01T00:00:00Z",
+     "done": "2026-12-27T03:00:00Z",
+     "deleted": true
+    },
+    {
+     "id": "open",
+     "title": "open",
+     "created": "2026-12-01T00:00:00Z"
+    }
+   ],
+   "completed": [
+    [
+     "a",
+     "2026-12-27",
+     true
+    ],
+    [
+     "b",
+     "2026-12-27",
+     false
+    ],
+    [
+     "c",
+     "2026-12-26",
+     null
+    ],
+    [
+     "d",
+     "2026-12-25",
+     true
+    ],
+    [
+     "h",
+     "2026-03-04",
+     null
+    ],
+    [
+     "g",
+     "2026-03-03",
+     null
+    ],
+    [
+     "f",
+     "2026-03-02",
+     null
+    ],
+    [
+     "e",
+     "2026-03-01",
+     null
+    ],
+    [
+     "old",
+     "2025-12-31",
+     null
+    ]
+   ],
+   "expect": {
+    "days": {
+     "2026-12-27": 2,
+     "2026-12-26": 1,
+     "2026-12-25": 1,
+     "2026-03-04": 1,
+     "2026-03-03": 1,
+     "2026-03-02": 1,
+     "2026-03-01": 1
+    },
+    "months": [
+     0,
+     0,
+     4,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4
+    ],
+    "total": 8,
+    "onTime": 2,
+    "late": 1,
+    "streak": 3,
+    "best": 4
+   }
+  },
+  {
+   "why": "nothing finished today yet: the streak still counts up to yesterday",
+   "tz": "Asia/Kolkata",
+   "year": 2026,
+   "now": "2026-12-28T08:00",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "a",
+     "created": "2026-12-01T00:00:00Z",
+     "done": "2026-12-27T03:00:00Z",
+     "deadline": "2026-12-27"
+    },
+    {
+     "id": "b",
+     "title": "b",
+     "created": "2026-12-01T00:00:00Z",
+     "done": "2026-12-26T19:00:00Z",
+     "deadline": "2026-12-26"
+    },
+    {
+     "id": "c",
+     "title": "c",
+     "created": "2026-12-01T00:00:00Z",
+     "done": "2026-12-26T10:00:00Z"
+    },
+    {
+     "id": "d",
+     "title": "d",
+     "created": "2026-12-01T00:00:00Z",
+     "done": "2026-12-25T10:00:00Z",
+     "deadline": "2026-12-25T18:00"
+    }
+   ],
+   "completed": [
+    [
+     "a",
+     "2026-12-27",
+     true
+    ],
+    [
+     "b",
+     "2026-12-27",
+     false
+    ],
+    [
+     "c",
+     "2026-12-26",
+     null
+    ],
+    [
+     "d",
+     "2026-12-25",
+     true
+    ]
+   ],
+   "expect": {
+    "days": {
+     "2026-12-27": 2,
+     "2026-12-26": 1,
+     "2026-12-25": 1
+    },
+    "months": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4
+    ],
+    "total": 4,
+    "onTime": 2,
+    "late": 1,
+    "streak": 3,
+    "best": 3
+   }
+  }
+ ],
+ "carry": {
+  "why": "colour carries to the next occurrence, a dragged order does not",
+  "today": "2026-12-27",
+  "task": {
+   "id": "r",
+   "type": "task",
+   "f": {
+    "title": {
+     "v": "Gym",
+     "t": "001",
+     "b": ""
+    },
+    "deadline": {
+     "v": "2026-12-27",
+     "t": "001",
+     "b": ""
+    },
+    "repeat": {
+     "v": {
+      "every": "day",
+      "n": 1
+     },
+     "t": "001",
+     "b": ""
+    },
+    "color": {
+     "v": "red",
+     "t": "002",
+     "b": ""
+    },
+    "order": {
+     "v": 1024,
+     "t": "003",
+     "b": ""
+    }
+   }
+  },
+  "expectColor": "red"
+ },
+ "levels": [
+  [
+   0,
+   0
+  ],
+  [
+   1,
+   1
+  ],
+  [
+   2,
+   2
+  ],
+  [
+   3,
+   3
+  ],
+  [
+   4,
+   3
+  ],
+  [
+   5,
+   4
+  ],
+  [
+   40,
+   4
+  ]
+ ]
+}
