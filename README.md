@@ -2,6 +2,8 @@
 
 A to-do app for MacBook and Android that syncs over your own Wi-Fi. No account, no server, no tracking.
 
+**Made by Anshul** · [GitHub](https://github.com/anshu-l) · [LinkedIn](https://www.linkedin.com/in/anshul-kumar-singh-784539287/)
+
 <p>
   <img src="docs/images/mac-widget.jpg" width="49%" alt="The Grove widget on a Mac desktop">
   <img src="docs/images/mac-mine.jpg" width="32%" alt="The yearly heatmap of finished tasks">
@@ -24,11 +26,11 @@ Needs macOS 14 or later and Android 8 or later. Either app also works on its own
 
 ## Download
 
-Get both files from the [latest release](https://github.com/anshu-l/grove/releases/latest).
+Get the files from the [latest release](https://github.com/anshu-l/grove/releases/latest). Grove is free to use.
 
 ### Mac
 
-1. Open `Grove-<version>.dmg` and drag **Grove** onto **Applications**.
+1. Open `Grove-<version>-mac.dmg` and drag **Grove** onto **Applications**.
 2. Open it. macOS blocks it the first time, because it is not signed with a paid Apple certificate.
 3. Go to **System Settings → Privacy & Security**, scroll down and choose **Open Anyway**.
 
@@ -36,7 +38,14 @@ For voice, turn on **System Settings → Keyboard → Dictation**.
 
 ### Android
 
-1. Download `Grove-<version>.apk` on the phone and open it.
+There are two builds of the same app:
+
+| File | Size | |
+|---|---|---|
+| `Grove-<version>-android-recommended.apk` | about 14 MB | **Recommended.** The same code as the build used on a real phone |
+| `Grove-<version>-android-small.apk` | about 3 MB | Optimised to save space. Newer and less tried |
+
+1. Download one on the phone and open it.
 2. Allow your browser to "install unknown apps" when asked. If Play Protect warns about an unknown developer, choose **Install anyway**.
 3. On Samsung phones, turn **Auto Blocker** off while installing, then on again.
 
@@ -101,3 +110,7 @@ cd android && ./gradlew :core:test :app:testDebugUnitTest   # Android app
 ```
 
 [`SPEC.md`](SPEC.md) describes the behaviour; both apps are tested against the cases in `core/fixtures`. More detail: [Mac](mac/README.md), [Android](android/README.md).
+
+## Licence
+
+Copyright © 2026 Anshul. Free to download and use. You may read the code and build it for yourself, but not redistribute it, publish changed versions or remove the author's credit. See [LICENSE](LICENSE).
