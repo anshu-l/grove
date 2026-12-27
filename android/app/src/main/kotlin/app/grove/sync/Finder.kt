@@ -77,10 +77,7 @@ class Finder(ctx: Context) {
         return all.filter { isNearby(it) && !(it !is Inet4Address && it.isLinkLocalAddress) }.sortedBy { it !is Inet4Address }
     }
 
-    /**
-     * Without this the phone drops Bonjour messages while no screen of ours is showing. It costs battery,
-     * so it is only held for the few seconds of a search.
-     */
+    /** Without this the phone drops Bonjour messages while its screen is off. It costs some battery, so not longer than needed. */
     suspend fun <T> listening(block: suspend () -> T): T {
         val lock = wifi?.createMulticastLock("grove")?.apply { setReferenceCounted(false) }
         lock?.acquire()

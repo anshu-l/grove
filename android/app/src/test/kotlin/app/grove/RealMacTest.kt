@@ -1,5 +1,7 @@
 package app.grove
 
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import androidx.test.core.app.ApplicationProvider
 import app.grove.core.Draft
 import app.grove.core.Edit
@@ -24,11 +26,13 @@ import app.grove.data.Repo
 import java.io.BufferedReader
 import java.io.File
 import java.net.InetAddress
+import java.net.Proxy
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -44,7 +48,10 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowNetwork
+import org.robolectric.shadows.ShadowNetworkCapabilities
 
 /** The real phone code against the real Mac app. Skipped unless started by crosstest/run.sh. */
 @RunWith(RobolectricTestRunner::class)
@@ -53,7 +60,11 @@ class RealMacTest {
     private val app = ApplicationProvider.getApplicationContext<TestApp>()
     private val secret = ByteArray(32) { (it * 7 + 3).toByte() }
     private val home by lazy { File(System.getenv("GROVE_WORK"), "home-${System.nanoTime()}").apply { mkdirs() } }
-    private val phone by lazy { Repo(Db(app, "cross.db"), app.vault()) }
+    private val own by lazy { Repo(Db(app, "cross.db"), app.vault()) }
+
+    /** True when the app itself does the syncing, not the test. */
+    private var whole = false
+    private val phone get() = if (whole) app.repo else own
     private val started = ArrayList<Process>()
 
     @After
@@ -197,6 +208,78 @@ class RealMacTest {
         sync()
         assertSame()
         assertEquals(before, snap.records)
+    }
+
+    private fun wifi(there: Boolean) {
+        val manager = app.getSystemService(ConnectivityManager::class.java)
+        val network = ShadowNetwork.newInstance(77)
+        shadowOf(manager).run {
+            clearAllNetworks()
+            if (there) {
+                addNetwork(network, null)
+                setNetworkCapabilities(network, ShadowNetworkCapabilities.newInstance().also { shadowOf(it).addTransportType(NetworkCapabilities.TRANSPORT_WIFI) })
+            }
+            for (c in networkCallbacks.toList()) if (there) c.onAvailable(network) else c.onLost(network)
+        }
+    }
+
+    private fun waitFor(what: String, seconds: Int, yes: () -> Boolean): Long {
+        val from = System.nanoTime()
+        while (!yes()) {
+            if (System.nanoTime() - from > seconds * 1_000_000_000L) error("$what: not within $seconds s")
+            Thread.sleep(50)
+        }
+        return (System.nanoTime() - from) / 1_000_000
+    }
+
+    /**
+     * The app's own background sync, with no screen and no hint from anyone. Bonjour does not exist here, so this is
+     * the harder case: the phone has to notice by itself that the Mac answers again.
+     */
+    @Test
+    fun `a Mac that was closed is found again soon after it opens`() {
+        assumeTrue("start with crosstest/run.sh", System.getenv("GROVE_MAC_SIDE") != null)
+        whole = true
+        File(home, "test-key").writeBytes(secret)
+        closedMac {
+            tell("meta", "welcomed", "1")
+            tell("meta", "settings", """{"widgetShown":false,"keyCode":80,"keyMods":6912}""")
+            tell("add", "From before")
+        }
+        wifi(true)
+        runBlocking { app.repo.load() }
+        openMac { port ->
+            runBlocking { app.sync.pair(PairLink(secret, listOf("127.0.0.1"), port, "Test Mac")) }
+            app.sync.open = { _, url -> url.openConnection(Proxy.NO_PROXY) } // Going through a certain network needs a real phone.
+            app.scope.launch { app.sync.hold(screen = false) }
+            waitFor("first sync", 30) { snap.open.any { it.title == "From before" } && phone.waiting.value == 0 }
+        }
+
+        // Quit for long enough that a phone which tries less and less often would be far from its next try.
+        val closed = System.nanoTime()
+        addHere(Draft("Added on the phone while the Mac was closed"))
+        closedMac { tell("add", "Added on the Mac while it was closed") }
+        Thread.sleep(maxOf(0, 95_000 - (System.nanoTime() - closed) / 1_000_000))
+        openMac<Unit> {
+            val took = waitFor("after reopening", 90) { snap.open.any { it.title == "Added on the Mac while it was closed" } && phone.waiting.value == 0 }
+            println("Reopened Mac: both ways after $took ms")
+            assertTrue("took $took ms", took < 30_000)
+        }
+        assertSame()
+        assertEquals(3, snap.open.size)
+
+        // Out of the Wi-Fi, the Mac stays open, and back.
+        wifi(false)
+        addHere(Draft("Added away from home"))
+        openMac<Unit> {
+            Thread.sleep(3_000)
+            assertEquals(1, phone.waiting.value)
+            wifi(true)
+            val took = waitFor("after rejoining", 90) { phone.waiting.value == 0 }
+            println("Back on the Wi-Fi: after $took ms")
+            assertTrue("took $took ms", took < 30_000)
+        }
+        assertSame()
     }
 
     @Test

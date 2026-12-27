@@ -5,7 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings.Global
+import androidx.annotation.VisibleForTesting
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -25,6 +27,8 @@ import app.grove.data.Repo
 import app.grove.data.Settings
 import java.io.IOException
 import java.net.Proxy
+import java.net.URL
+import java.net.URLConnection
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
@@ -54,6 +58,9 @@ class SyncRunner(private val ctx: Context, private val scope: CoroutineScope, pr
     enum class Last { Unknown, Good, NoLan, Missed, Refused }
 
     private class Session(val engine: SyncEngine, val link: HttpLink)
+
+    @VisibleForTesting
+    var open: (Lan, URL) -> URLConnection = { lan, url -> lan.network?.openConnection(url, Proxy.NO_PROXY) ?: url.openConnection(Proxy.NO_PROXY) }
 
     private val finder = Finder(ctx)
     private val last = MutableStateFlow(Last.Unknown)
@@ -162,12 +169,24 @@ class SyncRunner(private val ctx: Context, private val scope: CoroutineScope, pr
      * Finds the Mac and exchanges everything once. The address that worked last time is tried first,
      * because asking is quicker than searching: only our Mac can answer, and the first question carries
      * no tasks. Then Bonjour, the hints from the QR code, and the hotspot the phone is on.
+     *
+     * With endless [rounds], for a screen or the service, a Mac that opens again is noticed in two ways. Its Bonjour
+     * announcement gets through even while the phone sleeps, because we keep listening for a day after they last met.
+     * And every [KNOCK_MS] we ask at the last address; that timer stands still while the phone sleeps, so it costs little.
      */
     private suspend fun seek(pair: PairLink, lan: Lan, rounds: Int): Session? = coroutineScope {
         val keys = Keys(pair.secret)
         // An address from Bonjour, or null for "try again now".
         val signals = Channel<Endpoint?>(Channel.UNLIMITED)
-        val search = launch { finder.watch(keys.beacon).collect { signals.send(it) } }
+        val endless = rounds == Int.MAX_VALUE
+        val search = launch {
+            // Begun anew now and then: a Mac that vanished without a goodbye is not reported again when it returns.
+            while (true) withTimeoutOrNull(RENEW_MS) { finder.watch(keys.beacon).collect { signals.send(it) } }
+        }
+        val ear = launch {
+            val left = settings.now.lastSync + DAY_MS - System.currentTimeMillis()
+            if (endless && left > 0) withTimeoutOrNull(left) { finder.listening { awaitCancellation() } }
+        }
         val pokes = launch { hurry.collect { signals.trySend(null) } }
         var refused = false
 
@@ -175,7 +194,7 @@ class SyncRunner(private val ctx: Context, private val scope: CoroutineScope, pr
             if (e == null) return null
             val session = Session(pair, keys, e, lan)
             return try {
-                exchange(session, 0)
+                awake { exchange(session, 0) }
                 settings.update { it.copy(macAddress = "${e.address.hostAddress}:${e.port}") }
                 session
             } catch (_: NotOurMac) {
@@ -206,19 +225,32 @@ class SyncRunner(private val ctx: Context, private val scope: CoroutineScope, pr
             found = if (visible.value > 0) round() else finder.listening { round() }
             if (found != null) break
             failures++
-            if (refused || failures > 1 || rounds < Int.MAX_VALUE) last.value = if (refused) Last.Refused else Last.Missed
+            if (refused || failures > 1 || !endless) last.value = if (refused) Last.Refused else Last.Missed
             if (failures >= rounds) break
-            val signal = withTimeoutOrNull(backoffMs(failures)) { signals.receive() }
+            val pause = backoffMs(failures).let { if (endless) minOf(it, KNOCK_MS) else it }
+            val signal = withTimeoutOrNull(pause) { signals.receive() }
             found = ask(signal)
         }
         search.cancel()
+        ear.cancel()
         pokes.cancel()
         found
     }
 
+    /** The announcement of a Mac may have woken the phone for a moment only. */
+    private suspend fun <T> awake(block: suspend () -> T): T {
+        val lock = ctx.getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "grove:sync")
+        lock.acquire(20_000)
+        try {
+            return block()
+        } finally {
+            if (lock.isHeld) lock.release()
+        }
+    }
+
     private fun Session(pair: PairLink, keys: Keys, e: Endpoint, lan: Lan): Session {
         // Straight to the Mac: through the Wi-Fi even when it has no internet, and never through a proxy.
-        val link = HttpLink(e) { url -> lan.network?.openConnection(url, Proxy.NO_PROXY) ?: url.openConnection(Proxy.NO_PROXY) }
+        val link = HttpLink(e) { url -> open(lan, url) }
         return Session(SyncEngine(keys, link, repo, phoneName(), repo.device), link)
     }
 
@@ -336,6 +368,8 @@ class SyncRunner(private val ctx: Context, private val scope: CoroutineScope, pr
     private companion object {
         const val HOLD = 25
         const val SEARCH_MS = 4_000L
+        const val KNOCK_MS = 15_000L
+        const val RENEW_MS = 60_000L
         const val DAY_MS = 86_400_000L
         const val NOW = "sync-now"
         const val REGULAR = "sync"

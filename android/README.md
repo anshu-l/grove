@@ -35,19 +35,22 @@ A row that cannot be read is skipped and left in the file. A damaged database is
 | `INTERNET` | The connection to your Mac. The app refuses every address outside the local network. | Not asked by Android |
 | `ACCESS_NETWORK_STATE` | Notice that the phone joined a Wi-Fi | Not asked |
 | `ACCESS_LOCAL_NETWORK` | Android 17 and later: reach another device on the Wi-Fi | When pairing |
-| `CHANGE_WIFI_MULTICAST_STATE` | Hear the Mac's Bonjour announcement while the app is closed. Held for a few seconds per search. | Not asked |
+| `CHANGE_WIFI_MULTICAST_STATE` | Hear the Mac's Bonjour announcement while the app is closed | Not asked |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE` | "Instant updates" | Not asked; a switch in Sync |
 | `POST_NOTIFICATIONS` | Reminders | With the first task that has a reminder, or when pairing |
 | `SCHEDULE_EXACT_ALARM` | Reminders on the minute. Without it they can be a few minutes late. | A link in Settings, Reminders |
+| `WAKE_LOCK` | Finish one exchange, 20 seconds at most, when the Mac appears while the phone sleeps | Not asked |
 | `RECEIVE_BOOT_COMPLETED` | Set reminders and sync again after a restart | Not asked |
 | `RECORD_AUDIO` | Speak tasks | On the first use |
 | `CAMERA` | Scan the pairing code. Pasting it works too. | On the first use |
 
-WorkManager adds `WAKE_LOCK`. There are no Google Play services, analytics or crash reports, and nothing is included in cloud backups.
+There are no Google Play services, analytics or crash reports, and nothing is included in cloud backups.
 
 ## When it syncs
 
 At once: when you change something, open the app, or join a Wi-Fi, and when the Mac appears on it. A look every 15 minutes covers the rest. "Instant updates" (on by default, in Sync) keeps one call to the Mac open, so a change made there shows in the widget within a second or so. Android shows a small silent notification for it, and offers no other way to hear from a device on the local network while an app is closed.
+
+**After Grove on the Mac was closed**, what was added on either side meets by itself within about 30 seconds of opening it again. While the Mac is missing on the current Wi-Fi, "Instant updates" listens for its announcement and asks at its last address every 15 seconds. A sleeping phone does not wake up to ask; the announcement wakes it. Listening costs some battery, so it ends a day after the two last met. After that the phone notices the Mac when it is next in use.
 
 Limits worth knowing:
 
