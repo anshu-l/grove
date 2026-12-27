@@ -62,7 +62,18 @@ public extension Store {
         }
     }
 
-    func reopen(_ id: String) -> Undo { records[id] == nil ? [] : edit { $0.set(id, "task", ["done": nil]) } }
+    /// A repeating task takes back the next one that finishing it made, as Undo does, unless somebody has changed that one.
+    func reopen(_ id: String) -> Undo {
+        guard let r = records[id] else { return [] }
+        return edit { e in
+            e.set(id, "task", ["done": nil])
+            guard let done = Instant.date(r["done"].string), let next = Series.next(r, today: Stamp(done).day)?.id, let n = records[next],
+                  n["done"].isNull, n["deleted"].bool != true else { return }
+            let steps = stepRecords(next)
+            guard ([n] + steps).allSatisfy(Series.untouched) else { return }
+            for x in [n] + steps { e.set(x.id, x.type, ["deleted": true]) }
+        }
+    }
 
     private func follow(_ r: Record, _ now: Date, _ e: Edit) {
         for x in Series.create(after: r, steps: stepRecords(r.id), today: Stamp(now).day, t: e.stamp, get: { self.records[$0] }) { e.put(x) }

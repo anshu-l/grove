@@ -91,7 +91,13 @@ public final class AppModel: ObservableObject {
     @Published private(set) var sync = SyncState()
     /// The key in the QR code on screen, until a phone has used it.
     @Published private(set) var offered: Data?
-    @Published var path: [Route] = [] { didSet { if path.last != oldValue.last { settle() } } }
+    @Published var path: [Route] = [] {
+        didSet {
+            if path.last != oldValue.last { settle() }
+            // However its page is left, the microphone goes with it. Only tasks waiting for a yes stay.
+            if let v = voice, v.stage != .review, !path.contains(.voice) { v.stop(); voice = nil }
+        }
+    }
     @Published private(set) var stage = Stage.panel
     // The widget.
     @Published var expanded = false
@@ -153,6 +159,8 @@ public final class AppModel: ObservableObject {
     }
 
     let words: Words
+    /// Where `history` put each finished task on a day.
+    private var zone = TimeZone.current
     private var minute: Timer?
     private var undoTimer: Task<Void, Never>?
     private var bag: Set<AnyCancellable> = []
@@ -197,7 +205,8 @@ public final class AppModel: ObservableObject {
         if before.day != now.day { if day == before.day { day = now.day }; if heatDay == before.day { heatDay = now.day } }
         store.backUp(now.day)
         let all = store.items
-        if all != items || rows.isEmpty || before.day != now.day {
+        if all != items || rows.isEmpty || before.day != now.day || zone != .current {
+            zone = .current
             items = all
             rows = Deadlines.list(items, now: now)
             history = Deadlines.completed(items)
@@ -234,7 +243,7 @@ public final class AppModel: ObservableObject {
     }
 
     /// After sleep or a clock change.
-    func wake() { refresh(); scheduleMinute(); server.refresh() }
+    func wake() { NSTimeZone.resetSystemTimeZone(); refresh(); scheduleMinute(); server.refresh() }
 
     var alertsOn: Bool { settings.alerts ?? !sync.paired }
     private func rescheduleAlerts() {
@@ -346,7 +355,13 @@ public final class AppModel: ObservableObject {
     /// A change made from a menu, where there is no page to ask on.
     func quickEdit(_ id: String, _ set: [String: JSON], _ text: String) {
         guard let i = store.item(id) else { return }
-        if i.rule == nil || set.keys.allSatisfy(Store.untemplated.contains) { offer(text, store.change(id, set)) } else { offer(text + " for this one", store.change(id, set, .one), future: (id, set)) }
+        if i.rule == nil || set.keys.allSatisfy(Store.untemplated.contains) { offer(text, store.change(id, set)) } else { offer(text + " for this one", store.change(id, set, .one), future: later(id, set)) }
+    }
+    /// The same change for the later ones, if they would still have a day. Without one the series would end without a word.
+    private func later(_ id: String, _ set: [String: JSON]) -> (id: String, set: [String: JSON])? {
+        guard let r = store.records[id] else { return nil }
+        let kept = r["template"].object
+        return ["start", "deadline"].allSatisfy { (set[$0] ?? kept?[$0] ?? r[$0]).isNull } ? nil : (id, set)
     }
 
     /// Called on every keystroke.
@@ -374,7 +389,7 @@ public final class AppModel: ObservableObject {
         pendingDelete = nil
         if let p = pendingEdit, only == nil || p.id == only {
             pendingEdit = nil
-            offer("Saved for this one", store.change(p.id, p.set, .one), future: p)
+            offer("Saved for this one", store.change(p.id, p.set, .one), future: later(p.id, p.set))
         }
         if only == nil { editScope = [:] }
     }
@@ -418,7 +433,7 @@ public final class AppModel: ObservableObject {
     /// Drag and drop in the Deadlines list. `visible` are the rows on screen.
     func move(_ id: String, to n: Int, visible: [String]) {
         guard visible.indices.contains(n) else { return }
-        store.place(Deadlines.move(rows, visible: visible, id: id, to: n))
+        offer("Moved", store.place(Deadlines.move(rows, visible: visible, id: id, to: n)))
     }
     func paint(_ id: String, _ c: Tint?) { quickEdit(id, ["color": .of(c?.rawValue)], c == nil ? "Colour removed" : "Marked \(c!.rawValue)") }
     /// Moves the due day and keeps the time.

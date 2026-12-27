@@ -110,6 +110,9 @@ public enum Series {
         return out
     }
 
+    /// As it was made from the one before. Its place in the list does not count: dragging another task can change that.
+    static func untouched(_ r: Record) -> Bool { r.f.allSatisfy { $0.key == "deleted" || $0.key == "order" || $0.value.b == $0.value.t } }
+
     /// Two devices that finish the same occurrence on different days create different next dates.
     /// These are the earlier open ones nobody has edited. They are hidden, never deleted: the other device may still undo.
     public static func extras(_ records: some Collection<Record>) -> [String] {

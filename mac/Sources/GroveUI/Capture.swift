@@ -44,7 +44,7 @@ struct Capture: Equatable {
         let p = parsed(at: now)
         var d = p.draft
         d.color = color
-        if let c = chosen { d.due(c) } else if let s = suggested, !p.spans.contains(where: { ($0.kind == .start || $0.kind == .deadline) && Understand.namesDay($0.text, at: now) }) { d.due(Stamp(day: s)) }
+        if let c = chosen { d.due(c) } else if let s = suggested, d.rule == nil, !p.spans.contains(where: { ($0.kind == .start || $0.kind == .deadline) && Understand.namesDay($0.text, at: now) }) { d.due(Stamp(day: s)) }
         return d
     }
 
@@ -52,8 +52,9 @@ struct Capture: Equatable {
 }
 
 private extension Draft {
-    /// Moves the task to this day, keeping a time that was typed. Without any date it becomes the deadline.
+    /// Moves the task to this day, keeping a time that was typed. A start before the deadline moves as far. Without any date it becomes the deadline.
     mutating func due(_ s: Stamp) {
+        if let x = start, let y = deadline { start = Stamp(day: x.day + (s.day.n - y.day.n), minute: x.minute) }
         if deadline != nil { deadline = Stamp(day: s.day, minute: s.minute ?? deadline!.minute) }
         else if start != nil { start = Stamp(day: s.day, minute: s.minute ?? start!.minute) }
         else { deadline = s }

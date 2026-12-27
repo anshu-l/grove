@@ -16,6 +16,8 @@ public final class WidgetController: NSObject, NSWindowDelegate {
     public private(set) var raised = false
     /// Whether it was open before it was raised, to go back to.
     private var wasOpen = false
+    /// Lost the keyboard to a question from macOS about the microphone, not to another app.
+    private var asked = false
     /// Off in checks, where nothing may appear on screen.
     var visible = true
 
@@ -46,6 +48,12 @@ public final class WidgetController: NSObject, NSWindowDelegate {
             // AppKit puts the cursor in the first text field of a new page and selects it.
             switch p.last { case .details, .voice, .list: self.panel.makeFirstResponder(nil); default: break }
         }.store(in: &bag)
+        // It stayed in front without the keyboard for one of these. When that ends, or its page moved to the panel, it goes back.
+        model.$voice.map { $0.map { $0.$stage.map { _ in }.eraseToAnyPublisher() } ?? Just(()).eraseToAnyPublisher() }.switchToLatest()
+            .combineLatest(model.$offered.map { _ in }, model.$stage.map { _ in }).receive(on: DispatchQueue.main).sink { [weak self] _ in
+                guard let self, self.raised, !self.panel.isKeyWindow, !self.busy else { return }
+                if self.asked, self.model.stage == .widget { self.asked = false; self.panel.makeKey() } else { self.lower() }
+            }.store(in: &bag)
         // Text left from before is not selected as a whole, or the next key would replace it.
         model.$focusAdd.dropFirst().delay(for: .milliseconds(30), scheduler: DispatchQueue.main).sink { [weak self] _ in
             guard let t = self?.panel.firstResponder as? NSTextView, t.selectedRange().length == t.string.utf16.count else { return }
@@ -94,6 +102,7 @@ public final class WidgetController: NSObject, NSWindowDelegate {
     public func raise(fresh: Bool = true) {
         if !raised { wasOpen = model.expanded }
         raised = true
+        asked = false
         model.take(.widget)
         if fresh, model.voice == nil {
             model.path = []
@@ -118,6 +127,7 @@ public final class WidgetController: NSObject, NSWindowDelegate {
     /// Back to the desktop, as it was before.
     public func lower() {
         guard raised else { return }
+        guard model.stage == .widget else { return settle(open: wasOpen) } // the pages are the panel's by now
         // Tasks waiting for a yes stay. Anything else about voice ends, and the microphone with it.
         let reviewing = model.voice?.stage == .review
         if model.voice != nil, !reviewing { model.endVoice() }
@@ -141,8 +151,10 @@ public final class WidgetController: NSObject, NSWindowDelegate {
     private func collapse() {
         wasOpen = false
         if raised { return lower() }
-        if model.voice != nil, model.voice?.stage != .review { model.endVoice() }
-        if model.voice == nil { model.path = [] }
+        if model.stage == .widget {
+            if model.voice != nil, model.voice?.stage != .review { model.endVoice() }
+            if model.voice == nil { model.path = [] }
+        }
         model.pick = nil
         model.adding = false
         model.expanded = false
@@ -151,10 +163,10 @@ public final class WidgetController: NSObject, NSWindowDelegate {
 
     public func windowDidResignKey(_ n: Notification) {
         guard raised, !fixed else { return }
-        // Stay for file dialogs, permission questions while speaking, and the pairing code.
-        if NSApp.modalWindow != nil || model.offered != nil || model.voice?.stage == .listening { return }
-        lower()
+        if busy { asked = model.voice?.stage == .listening && AppleSpeech.asking } else { lower() }
     }
+    /// Stay for file dialogs, permission questions while speaking, and the pairing code.
+    private var busy: Bool { NSApp.modalWindow != nil || (model.stage == .widget && (model.offered != nil || model.voice?.stage == .listening)) }
 
     // MARK: Place
 

@@ -59,6 +59,8 @@ final class AppleSpeech: SpeechSource {
     init(locale: String) { self.locale = Locale(identifier: locale); recogniser = SFSpeechRecognizer(locale: self.locale) }
     var onDevice: Bool { recogniser?.supportsOnDeviceRecognition ?? false }
     var available: Bool { recogniser != nil }
+    /// macOS has not had its answers yet, so its questions are what is in front.
+    static var asking: Bool { SFSpeechRecognizer.authorizationStatus() == .notDetermined || AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined }
 
     func start(words: @escaping (String) -> Void, failed: @escaping (Trouble) -> Void) {
         visit += 1
@@ -171,7 +173,15 @@ final class VoiceSession: ObservableObject {
         words = ""
         found = []
         stage = .listening
-        source.start(words: { [weak self] in self?.heard($0) }, failed: { [weak self] in self?.quiet?.cancel(); self?.source.stop(); self?.stage = .failed($0) })
+        source.start(words: { [weak self] in self?.heard($0) }, failed: { [weak self] in self?.broke($0) })
+    }
+
+    /// What was already heard is not lost with the rest.
+    private func broke(_ why: Trouble) {
+        guard found.isEmpty else { return finish(at: clock()) }
+        quiet?.cancel()
+        source.stop()
+        stage = .failed(why)
     }
 
     private func heard(_ text: String) {

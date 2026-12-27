@@ -94,6 +94,7 @@ import GroveCore
     check(m.items.isEmpty, "erase leaves nothing")
     leavingChecks(check)
     await widgetChecks(check)
+    await reviewChecks(check)
     print("interface \(passed) passed" + (failed > 0 ? ", \(failed) FAILED" : ""))
     return failed == 0 ? 0 : 1
 }

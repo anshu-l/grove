@@ -234,3 +234,145 @@ import GroveCore
     m.server.stop()
     return bad
 }
+
+/// Speech that says and fails what the check wants, and counts how often the microphone was let go.
+@MainActor private final class SteeredSpeech: SpeechSource {
+    var onDevice = true, available = true, stops = 0
+    var say: (String) -> Void = { _ in }, fail: (Trouble) -> Void = { _ in }
+    func start(words: @escaping (String) -> Void, failed: @escaping (Trouble) -> Void) { (say, fail) = (words, failed) }
+    func stop() { stops += 1 }
+}
+
+/// Ways of using the widget that once lost a series, a microphone or a page.
+@MainActor func reviewChecks(_ check: @escaping (Bool, String) -> Void) async {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent("grove-ui-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: dir) }
+    guard let m = try? seeded(dir) else { return check(false, "seed") }
+    m.welcomed = true
+    m.refresh()
+    let c = WidgetController(model: m)
+    c.visible = false
+    c.put(topLeft: NSPoint(x: -15000, y: -15000))
+    func wait() async { try? await Task.sleep(for: .milliseconds(120)) }
+    func added(_ text: String) -> Item {
+        m.compose.text = text
+        let old = Set(m.items.map(\.id))
+        m.addCompose()
+        return m.items.first { !old.contains($0.id) }!
+    }
+    func series(_ i: Item) -> [Item] { m.items.filter { m.store.records[$0.id]!["series"].string == i.id && $0.open } }
+
+    // The day being looked at does not start a series on the wrong weekday. Today is Monday 28 December.
+    m.take(.widget)
+    m.expanded = true
+    m.filter = .tomorrow
+    m.adding = true
+    check(added("Team call every monday").start?.day == Day("2026-12-28") || m.items.first { $0.title == "Team call" }?.deadline?.day == Day("2026-12-28"), "a weekly task starts on its own weekday: \(m.items.first { $0.title == "Team call" }.map { "\(String(describing: $0.start)) \(String(describing: $0.deadline))" } ?? "")")
+    m.tab = .calendar
+    m.day = Day("2027-01-07")! // a Thursday
+    let gym = added("Gym every friday 7am")
+    check(Deadlines.due(gym)?.day.weekday == 5, "and so in the calendar: \(String(describing: Deadlines.due(gym)))")
+    m.tab = .tasks
+    m.filter = .all
+
+    // A chosen day moves start and deadline together.
+    m.compose.text = "Report from tuesday 2pm due thursday 5pm"
+    let typed = m.compose.draft(at: m.clock())!
+    check(typed.start == Stamp("2026-12-29T14:00") && typed.deadline == Stamp("2026-12-31T17:00"), "both are read: \(typed)")
+    m.compose.chosen = Stamp("2027-01-04")
+    let moved = m.compose.draft(at: m.clock())!
+    check(moved.start == Stamp("2027-01-02T14:00") && moved.deadline == Stamp("2027-01-04T17:00"), "both move: \(String(describing: moved.start)) \(String(describing: moved.deadline))")
+    m.compose = Capture()
+
+    // No date is for one occurrence only.
+    let water = added("Stretch every day 8pm")
+    m.setDue(water.id, nil)
+    check(m.undo?.future == nil, "no date is not offered for future ones")
+    m.applyToFuture()
+    m.toggle(water.id)
+    check(series(water).count == 1, "and the series goes on")
+    if let next = series(water).first { m.setDue(next.id, m.now.day + 3) }
+    check(m.undo?.future != nil, "a new day still is")
+
+    // Bringing a finished repeat back.
+    let walk = added("Journal every day 9pm")
+    m.toggle(walk.id)
+    check(series(walk).count == 1 && series(walk)[0].id != walk.id, "ticking makes the next one")
+    m.undo = nil
+    m.toggle(walk.id)
+    check(series(walk).map(\.id) == [walk.id], "bringing it back takes the next one away: \(series(walk).map(\.id))")
+    m.undoLast()
+    check(series(walk).count == 1 && series(walk)[0].id != walk.id, "undo puts both as they were")
+    m.edit(series(walk)[0].id, ["color": "red"])
+    m.toggle(walk.id)
+    check(series(walk).count == 2, "a next one that was changed stays")
+
+    // A drag can be taken back.
+    let order = m.rows.map(\.id)
+    m.undo = nil
+    m.move(order[4], to: 0, visible: order)
+    check(m.rows[0].id == order[4] && m.undo != nil, "a drag offers Undo")
+    m.undoLast()
+    check(m.rows.map(\.id) == order, "which puts the row back")
+
+    // Speech.
+    var speech = SteeredSpeech()
+    m.makeSpeech = { _ in speech = SteeredSpeech(); return speech }
+    m.beginVoice()
+    speech.say("buy milk tomorrow")
+    speech.fail(.other("gone"))
+    check(m.voice?.stage == .review && m.voice?.lines.count == 1, "an error after words keeps what was heard: \(String(describing: m.voice?.stage))")
+    m.path = []
+    check(m.voice?.lines.count == 1, "leaving the page keeps tasks under review")
+    m.endVoice()
+    m.beginVoice()
+    speech.fail(.dictation)
+    check(m.voice?.stage == .failed(.dictation), "an error without words is shown")
+    m.endVoice()
+    m.beginVoice()
+    m.take(.panel)
+    m.path = [.settings]
+    check(m.voice == nil && speech.stops > 0, "going to Settings while listening lets the microphone go")
+    m.path = []
+
+    // Raised, and the person went to another app. The window here never has the keyboard, which is the same.
+    c.raise()
+    m.beginVoice()
+    speech.say("buy milk tomorrow")
+    await wait()
+    check(c.raised, "it stays in front while listening")
+    m.voice?.finish(at: m.clock())
+    await wait()
+    check(!c.raised && m.voice?.stage == .review, "then goes back to the desktop, with the tasks still to review")
+    m.endVoice()
+    c.raise()
+    m.showPairing()
+    await wait()
+    check(c.raised && m.offered != nil, "it stays in front while pairing")
+    m.hidePairing()
+    await wait()
+    check(!c.raised, "and goes back after it")
+
+    // The menu bar panel's page is not the widget's to close.
+    c.raise()
+    m.take(.panel)
+    m.path = [.settings]
+    c.lower()
+    check(m.path == [.settings], "sending the widget back leaves Settings open in the panel")
+    m.path = []
+
+    // Another time zone on the same day.
+    let old = ProcessInfo.processInfo.environment["TZ"]
+    func zone(_ z: String?) { if let z { setenv("TZ", z, 1) } else { unsetenv("TZ") }; tzset(); NSTimeZone.resetSystemTimeZone() }
+    let late = Date(timeIntervalSince1970: 1_798_360_200) // 27 December 2026, 08:30 UTC
+    m.store.write([.init(m.rows[0].id, "task", ["done": .string(Instant.text(late))])])
+    let id = m.history.first { $0.item.done == Instant.text(late) }?.id, noon = Date(timeIntervalSince1970: 1_798_455_600) // 28th, 11:00 UTC
+    m.clock = { noon }
+    zone("Asia/Kolkata"); m.refresh()
+    let here = m.history.first { $0.id == id }?.at.day
+    zone("Pacific/Honolulu"); m.refresh()
+    let there = m.history.first { $0.id == id }?.at.day
+    check(here == Day("2026-12-27") && there == Day("2026-12-26") && m.now.day == Day("2026-12-28"), "finished days follow the time zone: \(String(describing: here)) \(String(describing: there)) \(m.now)")
+    zone(old)
+    m.server.stop()
+}
