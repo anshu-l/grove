@@ -79,7 +79,8 @@ private const val PITCH = 22
 fun MineTab(s: Snapshot, now: LocalDateTime, padding: PaddingValues) {
     val h24 = h24()
     val today = now.toLocalDate()
-    val all = remember(s) { s.completed(ZoneId.systemDefault()) }
+    val zone = ZoneId.systemDefault() // Another zone moves what was finished near midnight to another day.
+    val all = remember(s, zone) { s.completed(zone) }
     var year by rememberSaveable { mutableIntStateOf(today.year) }
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
     val y = remember(all, year, today) { heatmap(all, year, today) }

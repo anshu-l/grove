@@ -124,7 +124,10 @@ fun ReorderScreen() {
     val stored = remember(snap) { snap?.today(LocalDateTime.now(), ZoneId.systemDefault())?.anytime?.map { it.task }.orEmpty() }
     val byId = stored.associateBy { it.id }
     val drag = rememberDrag(state, stored.map { it.id })
-    fun save() = ui.save(drag.order.mapNotNull(byId::get).mapIndexedNotNull { i, t -> if (t.rank == i + 1.0) null else Edit(t.id, TASK, mapOf("rank" to json(i + 1))) })
+    fun save() {
+        val edits = drag.order.mapNotNull(byId::get).mapIndexedNotNull { i, t -> if (t.rank == i + 1.0) null else Edit(t.id, TASK, mapOf("rank" to json(i + 1))) }
+        ui.act("Moved") { edits }
+    }
 
     Screen("Reorder today", ui::back) { padding ->
         LazyColumn(Modifier.fillMaxSize(), state, padding, horizontalAlignment = Alignment.CenterHorizontally) {

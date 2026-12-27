@@ -22,6 +22,10 @@ import app.grove.core.Draft
 import app.grove.core.PairLink
 import app.grove.core.longDate
 import app.grove.core.name
+import app.grove.core.json
+import app.grove.core.completed
+import app.grove.core.TASK
+import app.grove.core.Edit
 import app.grove.core.start
 import app.grove.core.due
 import app.grove.core.deadlines
@@ -47,15 +51,18 @@ import app.grove.widget.WidgetKind
 import app.grove.widget.Widgets
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -234,6 +241,60 @@ class ShotTest(private val look: String) {
         view("large-text-mine", "Mine")
     }
 
+    /** The recogniser breaks off: the words go to review, and the microphone is off. */
+    @Test
+    fun speechThatBreaksOffIsKept() {
+        shadowOf(app).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+        org.robolectric.shadows.ShadowSpeechRecognizer.setIsOnDeviceRecognitionAvailable(true)
+        show(Routes.VOICE)
+        compose.waitForIdle()
+        fun recogniser() = shadowOf(org.robolectric.shadows.ShadowSpeechRecognizer.getLatestSpeechRecognizer())
+        val words = android.os.Bundle().apply { putStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION, arrayListOf("call the dentist tomorrow")) }
+        compose.runOnUiThread { recogniser().triggerOnPartialResults(words) }
+        compose.waitForIdle()
+        compose.runOnUiThread { recogniser().triggerOnError(android.speech.SpeechRecognizer.ERROR_NETWORK) }
+        compose.waitForIdle()
+        compose.onNodeWithText("Call the dentist").assertExists()
+        compose.onNodeWithText("Add 1 task").assertExists()
+        assertTrue(recogniser().isDestroyed)
+    }
+
+    @Test
+    fun leavingTheVoiceScreenTurnsTheMicrophoneOff() {
+        shadowOf(app).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+        org.robolectric.shadows.ShadowSpeechRecognizer.setIsOnDeviceRecognitionAvailable(true)
+        show(Routes.VOICE)
+        compose.waitForIdle()
+        val recogniser = shadowOf(org.robolectric.shadows.ShadowSpeechRecognizer.getLatestSpeechRecognizer())
+        assertFalse(recogniser.isDestroyed)
+        compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+        assertTrue(recogniser.isDestroyed)
+    }
+
+    /** Finished in the first hour of the year in London, which was still the old year in New York. */
+    @Test
+    fun anotherTimeZoneCountsTheYearAnew() {
+        val before = java.util.TimeZone.getDefault()
+        try {
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Europe/London"))
+            val year = LocalDate.now().year
+            kotlinx.coroutines.runBlocking { app.repo.apply(listOf(Edit("new-year", TASK, mapOf("title" to json("Fireworks"), "done" to json("$year-01-01T00:30:00Z"))))) }
+            view("mine", "Mine")
+            fun total() = compose.onNodeWithText("\u00A0done", substring = true).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].first().text.substringBefore('\u00A0').toInt()
+            fun expected() = app.repo.snapshot.value!!.completed(java.time.ZoneId.systemDefault()).count { it.day.year == year }
+            val here = expected()
+            assertEquals(here, total())
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("America/New_York"))
+            compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+            compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+            compose.waitForIdle()
+            assertEquals(here - 1, expected())
+            assertEquals(expected(), total())
+        } finally {
+            java.util.TimeZone.setDefault(before)
+        }
+    }
+
     private val rows get() = app.repo.snapshot.value!!.deadlines().map { it.id }
 
     /** The row is held, carried over the others, and let go. */
@@ -262,7 +323,7 @@ class ShotTest(private val look: String) {
     @Test
     fun colourAndDayOfANewTask() {
         view("calendar", "Calendar")
-        val day = java.time.LocalDate.now().plusDays(2)
+        val day = LocalDate.now().plusDays(2)
         compose.onNodeWithContentDescription(longDate(day), substring = true).performClick()
         compose.waitForIdle()
         compose.onNodeWithContentDescription("Add on", substring = true).performTextInput("Call the bank 6pm")
@@ -278,7 +339,7 @@ class ShotTest(private val look: String) {
     @Test
     fun wordsDecideTheDay() {
         val c = Capture()
-        val today = java.time.LocalDate.now()
+        val today = LocalDate.now()
         c.day = today.plusDays(5)
         fun due(text: String): String? { c.clear(); c.type(text); return c.draft.run { deadline ?: start } }
         assertEquals("${today.plusDays(5)}", due("Buy paint"))
@@ -286,6 +347,16 @@ class ShotTest(private val look: String) {
         assertEquals("${today.plusDays(1)}", due("Buy paint tomorrow"))
         assertEquals("${today.plusDays(1)}T18:00", due("Buy paint tomorrow 6pm"))
         assertEquals("$today", due("Buy paint today"))
+        // Both dates move together.
+        due("Report 2pm due 6pm")
+        assertEquals("${today.plusDays(5)}T14:00" to "${today.plusDays(5)}T18:00", c.draft.start to c.draft.deadline)
+        // A repeat keeps its weekday whatever day is looked at.
+        for (n in 0L..8L) {
+            c.day = today.plusDays(n)
+            val first = LocalDate.parse(due("Team call every monday")!!)
+            assertEquals(java.time.DayOfWeek.MONDAY, first.dayOfWeek)
+            assertTrue("$first", first >= c.day!! && first < c.day!!.plusDays(7))
+        }
     }
 
     private fun leave() = compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)

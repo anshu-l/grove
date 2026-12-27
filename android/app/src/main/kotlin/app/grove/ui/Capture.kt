@@ -50,7 +50,6 @@ import app.grove.core.TaskColor
 import app.grove.core.add
 import app.grove.core.alerts
 import app.grove.core.color
-import app.grove.core.dateOf
 import app.grove.core.deadline
 import app.grove.core.duration
 import app.grove.core.filter
@@ -58,6 +57,7 @@ import app.grove.core.list
 import app.grove.core.minutesText
 import app.grove.core.name
 import app.grove.core.parse
+import app.grove.core.parseOn
 import app.grove.core.repeat
 import app.grove.core.repeatText
 import app.grove.core.shortDate
@@ -90,19 +90,11 @@ class Capture {
     /** The day being looked at. A task whose words name no day gets this one as its deadline. */
     var day by mutableStateOf<LocalDate?>(null)
 
-    private fun read(now: Instant) = parse(text, now, ZoneId.systemDefault(), ignored.map { (at, words) -> at until at + words.length })
-
     val parsed: Parsed
         get() {
-            val p = read(Instant.now())
-            val day = day ?: return p
-            if (p.start == null && p.deadline == null) return p
-            // "6 pm" means that day at six. A time without a day moves on to the next one when it has passed; "tomorrow" does not.
+            val kept = ignored.map { (at, words) -> at until at + words.length }
             val zone = ZoneId.systemDefault()
-            val early = read(day.atStartOfDay(zone).toInstant())
-            val late = read(day.atTime(23, 58).atZone(zone).toInstant())
-            fun free(a: String?, b: String?) = a != null && b != null && dateOf(a) == day && dateOf(b) == day.plusDays(1)
-            return if (free(early.start, late.start) || free(early.deadline, late.deadline)) early else p
+            return day?.let { parseOn(it, text, Instant.now(), zone, kept) } ?: parse(text, Instant.now(), zone, kept)
         }
 
     val draft: Draft

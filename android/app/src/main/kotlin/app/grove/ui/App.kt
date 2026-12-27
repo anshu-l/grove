@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonElement
 import app.grove.core.done
 import app.grove.core.repeat
 import app.grove.core.editTask
+import app.grove.core.forLater
 import android.net.Uri
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -105,10 +106,12 @@ class Ui(val app: GroveApp, val nav: NavHostController, val scope: CoroutineScop
                 also + editTask(t, fields, onlyThis = true)
             }
             if (repeats) scope.launch {
-                val all = (forLater?.takeIf { it.first == id }?.second.orEmpty()) + fields
+                val now = app.repo.snapshot.value?.task(id) ?: return@launch
+                val all = forLater(now, (forLater?.takeIf { it.first == id }?.second.orEmpty()) + fields)
+                if (all.isEmpty()) return@launch tell("Changed only this one")
                 forLater = id to all
                 offer("Changed only this one", "Apply to future ones too", end = { if (forLater?.second === all) forLater = null }) {
-                    app.repo.change { task(id)?.let { listOf(editTask(it, all, onlyThis = false)) }.orEmpty() }
+                    app.repo.change { task(id)?.let { listOf(editTask(it, forLater(it, all), onlyThis = false)) }.orEmpty() }
                 }
             }
         }

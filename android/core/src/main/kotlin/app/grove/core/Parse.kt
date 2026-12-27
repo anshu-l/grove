@@ -27,6 +27,16 @@ data class Parsed(
 fun parse(text: String, at: Instant, zone: ZoneId, ignore: List<IntRange> = emptyList()): Parsed =
     understand(text, at, zone, ignore).task
 
+/**
+ * [parse] while looking at another [day]: a time or a repeat without a date of its own counts from that day, so "6 pm"
+ * is that evening and "every monday" starts on the first Monday from there. Words that name a date keep their meaning.
+ */
+fun parseOn(day: LocalDate, text: String, at: Instant, zone: ZoneId, ignore: List<IntRange> = emptyList()): Parsed {
+    val plain = understand(text, at, zone, ignore)
+    return if (plain.dated || day == at.atZone(zone).toLocalDate()) plain.task
+    else understand(text, day.atStartOfDay(zone).toInstant(), zone, ignore).task
+}
+
 /** The last date named by an earlier part, and the minute of the day after which a guess should fall. */
 internal class Carry(val date: LocalDate, val after: Int?)
 

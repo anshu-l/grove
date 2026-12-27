@@ -269,7 +269,8 @@ fun Snapshot.dueAbout(t: Record, now: LocalDateTime, h24: Boolean): String {
 private fun CompletedList(s: Snapshot, now: LocalDateTime, padding: PaddingValues, filters: @Composable () -> Unit) {
     val h24 = h24()
     val today = now.toLocalDate()
-    val all = remember(s) { s.completed(ZoneId.systemDefault()) }
+    val zone = ZoneId.systemDefault()
+    val all = remember(s, zone) { s.completed(zone) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, horizontalAlignment = Alignment.CenterHorizontally) {
         item(key = "head") { Head("Completed", "${all.size} finished") }
         item(key = "filters") { filters() }

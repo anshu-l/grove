@@ -25,11 +25,26 @@ fun Snapshot.reopen(id: String): List<Edit> {
     val task = task(id)?.takeIf { it.done != null } ?: return emptyList()
     val undone = Edit(id, TASK, mapOf("done" to JsonNull))
     if (task.repeat == null) return listOf(undone)
-    // The occurrence that completing it created goes away again, unless it has been worked on.
     val series = task.series ?: task.id
-    val next = open.filter { it.series == series && it.id > id }.minByOrNull { it.id }
-        ?.takeIf { n -> n.f["deleted"]?.t == task.f["done"]?.t }
-    return listOfNotNull(undone, next?.let { Edit(it.id, TASK, mapOf("deleted" to json(true))) })
+    val later = records.values.filter { it.type == TASK && !it.deleted && it.series == series && it.id > id }
+    // An older one out of the history: the series has long moved on, and its open occurrence is not this one's next.
+    if (later.any { it.done != null }) return listOf(undone)
+    // The occurrence that completing it created goes away again, unless it has been worked on. There can be two, one of
+    // them hidden, when two devices completed it on different days.
+    return listOf(undone) + later.filter { n -> n.untouched && steps(n.id).all { it.untouched } }
+        .map { Edit(it.id, TASK, mapOf("deleted" to json(true))) }
+}
+
+/** Still as it was created from the occurrence before it. */
+private val Record.untouched get() = f.all { (name, x) -> name == "deleted" || x.b == x.t }
+
+/**
+ * What of [set] may count for the later occurrences of [task] as well. Taking away its last date is left out: a repeat
+ * without a date has no next occurrence, so the series would silently end.
+ */
+fun forLater(task: Record, set: Map<String, JsonElement>): Map<String, JsonElement> {
+    fun kept(name: String) = (if (name in set) set[name] else source(task, name)?.v).let { it != null && it !is JsonNull }
+    return if (kept("start") || kept("deadline")) set else set - "start" - "deadline"
 }
 
 /** Delete one task. For a repeating task this either skips to the next one or ends the series. */
@@ -129,5 +144,5 @@ internal fun extraOccurrences(open: List<Record>): Set<String> = open
     .filter { ':' in it.id && it.series != null }
     .groupBy { it.series }.values
     .flatMap { group -> group.sortedBy { it.id }.dropLast(1) }
-    .filter { r -> r.f.all { (name, x) -> name == "deleted" || x.b == x.t } }
+    .filter { it.untouched }
     .mapTo(HashSet()) { it.id }

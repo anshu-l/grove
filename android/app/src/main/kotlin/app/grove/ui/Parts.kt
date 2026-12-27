@@ -2,6 +2,9 @@ package app.grove.ui
 
 import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -85,10 +88,15 @@ import kotlinx.coroutines.delay
 
 /** The wall clock, renewed at each minute. */
 @Composable
-fun rememberNow(): State<LocalDateTime> = produceState(LocalDateTime.now()) {
-    while (true) {
-        value = LocalDateTime.now()
-        delay(60_000L - System.currentTimeMillis() % 60_000 + 20)
+fun rememberNow(): State<LocalDateTime> = LocalLifecycleOwner.current.lifecycle.let { screen ->
+    produceState(LocalDateTime.now(), screen) {
+        // At once when Grove is opened again: the day, or the time zone, may be another one.
+        screen.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                value = LocalDateTime.now()
+                delay(60_000L - System.currentTimeMillis() % 60_000 + 20)
+            }
+        }
     }
 }
 

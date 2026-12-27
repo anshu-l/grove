@@ -20,7 +20,9 @@ import app.grove.core.complete
 import app.grove.core.delete
 import app.grove.core.done
 import app.grove.core.editTask
+import app.grove.core.forLater
 import app.grove.core.json
+import app.grove.core.reopen
 import app.grove.core.start
 import app.grove.core.snooze
 import app.grove.core.title
@@ -151,6 +153,49 @@ class RepoTest {
         r.apply(undo)
         assertNull(r.task(id)?.done)
         assertEquals(listOf(id), r.snapshot.value!!.open.map { it.id })
+    }
+
+    @Test
+    fun `an edited next occurrence stays, and an old one from the history touches nothing else`() = runBlocking {
+        val repo = open()
+        repo.load()
+        val day = LocalDate.now()
+        fun done(id: String) = runBlocking { repo.change { complete(id, LocalDateTime.now(), Instant.now()) } }
+        fun openIds() = repo.snapshot.value!!.open.map { it.id }.toSet()
+        repo.change { add(listOf(Draft("Gym", start = "$day", repeat = Repeat("day"))), Instant.now(), null) }
+        val first = openIds().single()
+        done(first)
+        val second = openIds().single()
+        repo.change { reopen(first) }
+        assertEquals(setOf(first), openIds())
+
+        done(first)
+        assertEquals(setOf(second), openIds())
+        repo.apply(listOf(Edit(second, TASK, mapOf("notes" to json("Leg day")))))
+        repo.change { reopen(first) }
+        assertEquals(setOf(first, second), openIds())
+
+        done(first)
+        done(second)
+        val third = openIds().single()
+        repo.change { reopen(first) }
+        assertEquals(setOf(first, third), openIds())
+    }
+
+    @Test
+    fun `taking the date away is never meant for the later ones`() = runBlocking {
+        val repo = open()
+        repo.load()
+        repo.change { add(listOf(Draft("Gym", start = "${LocalDate.now()}", repeat = Repeat("day"))), Instant.now(), null) }
+        val gym = repo.snapshot.value!!.open.single()
+        val none = mapOf("start" to kotlinx.serialization.json.JsonNull)
+        assertEquals(emptyMap<String, Any>(), forLater(gym, none))
+        assertEquals(setOf("title"), forLater(gym, none + ("title" to json("Run"))).keys)
+        // With a deadline left, the series goes on without a start.
+        assertEquals(setOf("start", "deadline"), forLater(gym, none + ("deadline" to json("${LocalDate.now()}"))).keys)
+        repo.apply(listOf(editTask(gym, none, onlyThis = true)))
+        repo.change { complete(gym.id, LocalDateTime.now(), Instant.now()) }
+        assertEquals("${LocalDate.now().plusDays(1)}", repo.snapshot.value!!.open.single().start)
     }
 
     @Test

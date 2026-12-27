@@ -89,7 +89,9 @@ class Listener(private val ctx: Context, private val language: VoiceLanguage) : 
         trouble = null
     }
 
+    /** Turns the microphone off. What was heard stays, and a new start goes on behind it. */
     fun close() {
+        done = text
         recognizer?.destroy()
         recognizer = null
         listening = false

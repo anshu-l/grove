@@ -38,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -95,8 +96,12 @@ fun VoiceScreen() {
     val live = !review && !typing && !asking && allowed && listener.trouble == null
     LaunchedEffect(live) { if (live && !listener.listening) listener.start(online) }
     LaunchedEffect(asking, typing) { if (!asking && !typing && !allowed) ask.launch(Manifest.permission.RECORD_AUDIO) }
-    // The microphone is never on behind another app.
-    LifecycleStartEffect(Unit) { onStopOrDispose { listener.close() } }
+    // The microphone is never on behind another app. Back in Grove, listening goes on behind what was said before.
+    val wanted by rememberUpdatedState(live)
+    LifecycleStartEffect(Unit) {
+        if (wanted && !listener.listening) listener.start(online)
+        onStopOrDispose { listener.close() }
+    }
     KeepScreenOn(listener.listening)
 
     fun read(text: String) {
@@ -108,6 +113,14 @@ fun VoiceScreen() {
         review = false
         listener.reset()
         if (allowed && !asking) listener.start(online)
+    }
+
+    // Something went wrong after words were heard: they are worth more than the message.
+    LaunchedEffect(listener.trouble) {
+        val why = listener.trouble ?: return@LaunchedEffect
+        if (listener.text.isBlank() || review || typing) return@LaunchedEffect
+        read(listener.text)
+        ui.tell("Listening stopped. " + why.text)
     }
 
     when {
@@ -154,7 +167,7 @@ private fun Bottom(content: @Composable () -> Unit) = Box(
 
 @Composable
 fun ListeningPage(text: String, level: Float, listening: Boolean, onCancel: () -> Unit, onType: () -> Unit, onFinish: () -> Unit) {
-    var finishing by remember { mutableStateOf(false) }
+    var finishing by remember(listening) { mutableStateOf(false) }
     val finish = {
         finishing = true
         onFinish()
