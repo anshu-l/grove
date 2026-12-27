@@ -1,0 +1,874 @@
+{
+ "today": [
+  {
+   "why": "nothing planned",
+   "now": "2026-12-27T10:00",
+   "tz": "Asia/Kolkata",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "Later",
+     "start": "2026-12-28"
+    },
+    {
+     "id": "b",
+     "title": "Someday"
+    }
+   ],
+   "expect": {
+    "overdue": [],
+    "timed": [],
+    "anyTime": [],
+    "next": null,
+    "gaps": [],
+    "empty": "nothing"
+   }
+  },
+  {
+   "why": "all done (done is UTC: 19:00Z on the 26th is today in India)",
+   "now": "2026-12-27T10:00",
+   "tz": "Asia/Kolkata",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "x",
+     "start": "2026-12-27",
+     "done": "2026-12-26T19:00:00Z"
+    }
+   ],
+   "expect": {
+    "overdue": [],
+    "timed": [],
+    "anyTime": [],
+    "next": null,
+    "gaps": [],
+    "empty": "allDone"
+   }
+  },
+  {
+   "why": "finished yesterday is not \"all done\"",
+   "now": "2026-12-27T10:00",
+   "tz": "Asia/Kolkata",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "x",
+     "done": "2026-12-26T18:00:00Z"
+    }
+   ],
+   "expect": {
+    "overdue": [],
+    "timed": [],
+    "anyTime": [],
+    "next": null,
+    "gaps": [],
+    "empty": "nothing"
+   }
+  },
+  {
+   "why": "deleted and done tasks never show",
+   "now": "2026-12-27T10:00",
+   "tz": "Asia/Kolkata",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "x",
+     "start": "2026-12-27",
+     "deleted": true
+    },
+    {
+     "id": "b",
+     "title": "y",
+     "start": "2026-12-27"
+    }
+   ],
+   "expect": {
+    "overdue": [],
+    "timed": [],
+    "anyTime": [
+     {
+      "id": "b",
+      "time": null,
+      "kind": null,
+      "overdue": false
+     }
+    ],
+    "next": "b",
+    "gaps": [],
+    "empty": null
+   }
+  },
+  {
+   "why": "what belongs in Today",
+   "now": "2026-12-27T10:00",
+   "tz": "Asia/Kolkata",
+   "tasks": [
+    {
+     "id": "start",
+     "title": "s",
+     "start": "2026-12-27T15:00"
+    },
+    {
+     "id": "due",
+     "title": "d",
+     "deadline": "2026-12-27T18:00"
+    },
+    {
+     "id": "day",
+     "title": "any",
+     "deadline": "2026-12-27"
+    },
+    {
+     "id": "late",
+     "title": "l",
+     "deadline": "2026-12-26"
+    },
+    {
+     "id": "planned",
+     "title": "p",
+     "start": "2026-12-25T09:00"
+    },
+    {
+     "id": "future",
+     "title": "f",
+     "deadline": "2026-12-28T01:00"
+    },
+    {
+     "id": "began",
+     "title": "planned earlier, due later",
+     "start": "2026-12-26",
+     "deadline": "2026-12-30"
+    }
+   ],
+   "expect": {
+    "overdue": [
+     {
+      "id": "planned",
+      "reason": "start"
+     },
+     {
+      "id": "began",
+      "reason": "start"
+     },
+     {
+      "id": "late",
+      "reason": "deadline"
+     }
+    ],
+    "timed": [
+     {
+      "id": "start",
+      "time": "15:00",
+      "kind": "start",
+      "overdue": false
+     },
+     {
+      "id": "due",
+      "time": "18:00",
+      "kind": "deadline",
+      "overdue": false
+     }
+    ],
+    "anyTime": [
+     {
+      "id": "day",
+      "time": null,
+      "kind": null,
+      "overdue": false
+     }
+    ],
+    "next": "start",
+    "gaps": [
+     {
+      "before": "due",
+      "minutes": 150,
+      "label": "2 h 30 min free"
+     }
+    ],
+    "empty": null
+   }
+  },
+  {
+   "why": "a passed deadline today stays in its row and is marked; moved to today it stays overdue",
+   "now": "2026-12-27T10:00",
+   "tz": "Asia/Kolkata",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "a",
+     "deadline": "2026-12-27T09:59"
+    },
+    {
+     "id": "b",
+     "title": "b",
+     "start": "2026-12-27",
+     "deadline": "2026-12-20"
+    },
+    {
+     "id": "c",
+     "title": "c",
+     "deadline": "2026-12-27T10:00"
+    }
+   ],
+   "expect": {
+    "overdue": [],
+    "timed": [
+     {
+      "id": "a",
+      "time": "09:59",
+      "kind": "deadline",
+      "overdue": true
+     },
+     {
+      "id": "c",
+      "time": "10:00",
+      "kind": "deadline",
+      "overdue": false
+     }
+    ],
+    "anyTime": [
+     {
+      "id": "b",
+      "time": null,
+      "kind": null,
+      "overdue": true
+     }
+    ],
+    "next": "c",
+    "gaps": [],
+    "empty": null
+   }
+  },
+  {
+   "why": "start today and deadline today: the start is the time shown; start without a time shows the deadline",
+   "now": "2026-12-27T10:00",
+   "tz": "Asia/Kolkata",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "a",
+     "start": "2026-12-27T14:00",
+     "deadline": "2026-12-27T18:00"
+    },
+    {
+     "id": "b",
+     "title": "b",
+     "start": "2026-12-27",
+     "deadline": "2026-12-27T12:00"
+    },
+    {
+     "id": "c",
+     "title": "c",
+     "start": "2026-12-26T08:00",
+     "deadline": "2026-12-27T20:00"
+    }
+   ],
+   "expect": {
+    "overdue": [],
+    "timed": [
+     {
+      "id": "b",
+      "time": "12:00",
+      "kind": "deadline",
+      "overdue": false
+     },
+     {
+      "id": "a",
+      "time": "14:00",
+      "kind": "start",
+      "overdue": false
+     },
+     {
+      "id": "c",
+      "time": "20:00",
+      "kind": "deadline",
+      "overdue": false
+     }
+    ],
+    "anyTime": [],
+    "next": "b",
+    "gaps": [
+     {
+      "before": "a",
+      "minutes": 120,
+      "label": "2 h free"
+     },
+     {
+      "before": "c",
+      "minutes": 330,
+      "label": "5 h 30 min free"
+     }
+    ],
+    "empty": null
+   }
+  },
+  {
+   "why": "order: time, rank, priority, created, id; any time: rank first, unranked last",
+   "now": "2026-12-27T10:00",
+   "tz": "Asia/Kolkata",
+   "tasks": [
+    {
+     "id": "e",
+     "title": "",
+     "start": "2026-12-27"
+    },
+    {
+     "id": "d",
+     "title": "",
+     "start": "2026-12-27",
+     "prio": 1
+    },
+    {
+     "id": "c",
+     "title": "",
+     "start": "2026-12-27",
+     "rank": 2
+    },
+    {
+     "id": "b",
+     "title": "",
+     "start": "2026-12-27",
+     "rank": 1.5
+    },
+    {
+     "id": "z",
+     "title": "",
+     "start": "2026-12-27T11:00",
+     "prio": 1
+    },
+    {
+     "id": "y",
+     "title": "",
+     "start": "2026-12-27T11:00"
+    },
+    {
+     "id": "x",
+     "title": "",
+     "start": "2026-12-27T11:00",
+     "rank": 1
+    }
+   ],
+   "expect": {
+    "overdue": [],
+    "timed": [
+     {
+      "id": "x",
+      "time": "11:00",
+      "kind": "start",
+      "overdue": false
+     },
+     {
+      "id": "z",
+      "time": "11:00",
+      "kind": "start",
+      "overdue": false
+     },
+     {
+      "id": "y",
+      "time": "11:00",
+      "kind": "start",
+      "overdue": false
+     }
+    ],
+    "anyTime": [
+     {
+      "id": "b",
+      "time": null,
+      "kind": null,
+      "overdue": false
+     },
+     {
+      "id": "c",
+      "time": null,
+      "kind": null,
+      "overdue": false
+     },
+     {
+      "id": "d",
+      "time": null,
+      "kind": null,
+      "overdue": false
+     },
+     {
+      "id": "e",
+      "time": null,
+      "kind": null,
+      "overdue": false
+     }
+    ],
+    "next": "x",
+    "gaps": [],
+    "empty": null
+   }
+  },
+  {
+   "why": "next: a start is still next until its duration is over (30 min if none)",
+   "now": "2026-12-27T10:00",
+   "tz": "Asia/Kolkata",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "",
+     "start": "2026-12-27T09:40"
+    },
+    {
+     "id": "b",
+     "title": "",
+     "start": "2026-12-27T12:00"
+    }
+   ],
+   "expect": {
+    "overdue": [],
+    "timed": [
+     {
+      "id": "a",
+      "time": "09:40",
+      "kind": "start",
+      "overdue": false
+     },
+     {
+      "id": "b",
+      "time": "12:00",
+      "kind": "start",
+      "overdue": false
+     }
+    ],
+    "anyTime": [],
+    "next": "a",
+    "gaps": [
+     {
+      "before": "b",
+      "minutes": 110,
+      "label": "1 h 50 min free"
+     }
+    ],
+    "empty": null
+   }
+  },
+  {
+   "why": "next: all times passed, then any time",
+   "now": "2026-12-27T10:00",
+   "tz": "Asia/Kolkata",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "",
+     "start": "2026-12-27T08:00"
+    },
+    {
+     "id": "b",
+     "title": "",
+     "start": "2026-12-27"
+    }
+   ],
+   "expect": {
+    "overdue": [],
+    "timed": [
+     {
+      "id": "a",
+      "time": "08:00",
+      "kind": "start",
+      "overdue": false
+     }
+    ],
+    "anyTime": [
+     {
+      "id": "b",
+      "time": null,
+      "kind": null,
+      "overdue": false
+     }
+    ],
+    "next": "b",
+    "gaps": [],
+    "empty": null
+   }
+  },
+  {
+   "why": "next: only a passed one left",
+   "now": "2026-12-27T10:00",
+   "tz": "Asia/Kolkata",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "",
+     "start": "2026-12-27T08:00"
+    }
+   ],
+   "expect": {
+    "overdue": [],
+    "timed": [
+     {
+      "id": "a",
+      "time": "08:00",
+      "kind": "start",
+      "overdue": false
+     }
+    ],
+    "anyTime": [],
+    "next": "a",
+    "gaps": [],
+    "empty": null
+   }
+  },
+  {
+   "why": "gaps: under 30 min hidden, long tasks overlap the next ones, counted from now",
+   "now": "2026-12-27T10:00",
+   "tz": "Asia/Kolkata",
+   "tasks": [
+    {
+     "id": "a",
+     "title": "",
+     "start": "2026-12-27T09:00",
+     "duration": 30
+    },
+    {
+     "id": "b",
+     "title": "",
+     "start": "2026-12-27T10:47",
+     "duration": 180
+    },
+    {
+     "id": "c",
+     "title": "",
+     "start": "2026-12-27T11:00",
+     "duration": 15
+    },
+    {
+     "id": "d",
+     "title": "",
+     "start": "2026-12-27T14:16",
+     "duration": 60
+    },
+    {
+     "id": "e",
+     "title": "",
+     "start": "2026-12-27T16:16"
+    }
+   ],
+   "expect": {
+    "overdue": [],
+    "timed": [
+     {
+      "id": "a",
+      "time": "09:00",
+      "kind": "start",
+      "overdue": false
+     },
+     {
+      "id": "b",
+      "time": "10:47",
+      "kind": "start",
+      "overdue": false
+     },
+     {
+      "id": "c",
+      "time": "11:00",
+      "kind": "start",
+      "overdue": false
+     },
+     {
+      "id": "d",
+      "time": "14:16",
+      "kind": "start",
+      "overdue": false
+     },
+     {
+      "id": "e",
+      "time": "16:16",
+      "kind": "start",
+      "overdue": false
+     }
+    ],
+    "anyTime": [],
+    "next": "b",
+    "gaps": [
+     {
+      "before": "b",
+      "minutes": 45,
+      "label": "45 min free"
+     },
+     {
+      "before": "e",
+      "minutes": 60,
+      "label": "1 h free"
+     }
+    ],
+    "empty": null
+   }
+  }
+ ],
+ "deadlineLabel": [
+  {
+   "now": "2026-12-27T10:00",
+   "deadline": "2026-12-25",
+   "h12": "25 Dec",
+   "h24": "25 Dec"
+  },
+  {
+   "now": "2026-12-27T10:00",
+   "deadline": "2026-12-26T18:00",
+   "h12": "26 Dec",
+   "h24": "26 Dec"
+  },
+  {
+   "now": "2026-12-27T10:00",
+   "deadline": "2026-12-27T09:00",
+   "h12": "9 am",
+   "h24": "09:00"
+  },
+  {
+   "now": "2026-12-27T10:00",
+   "deadline": "2026-12-27T18:30",
+   "h12": "6:30 pm",
+   "h24": "18:30"
+  },
+  {
+   "now": "2026-12-27T10:00",
+   "deadline": "2026-12-27T00:05",
+   "h12": "12:05 am",
+   "h24": "00:05"
+  },
+  {
+   "now": "2026-12-27T10:00",
+   "deadline": "2026-12-27T12:00",
+   "h12": "12 pm",
+   "h24": "12:00"
+  },
+  {
+   "now": "2026-12-27T10:00",
+   "deadline": "2026-12-27",
+   "h12": "Today",
+   "h24": "Today"
+  },
+  {
+   "now": "2026-12-27T10:00",
+   "deadline": "2026-12-28",
+   "h12": "Mon",
+   "h24": "Mon"
+  },
+  {
+   "now": "2026-12-27T10:00",
+   "deadline": "2026-12-28T23:59",
+   "h12": "Mon 11:59 pm",
+   "h24": "Mon 23:59"
+  },
+  {
+   "now": "2026-12-27T10:00",
+   "deadline": "2027-01-02T09:00",
+   "h12": "Sat 9 am",
+   "h24": "Sat 09:00"
+  },
+  {
+   "now": "2026-12-27T10:00",
+   "deadline": "2027-01-03",
+   "h12": "3 Jan",
+   "h24": "3 Jan"
+  },
+  {
+   "now": "2026-12-27T10:00",
+   "deadline": "2027-01-12T09:00",
+   "h12": "12 Jan",
+   "h24": "12 Jan"
+  }
+ ],
+ "widget": [
+  {
+   "why": "only deadlines, overdue first, a date counts as the end of its day, hidden lists left out",
+   "now": "2026-12-27T10:00",
+   "lists": [
+    {
+     "id": "home"
+    },
+    {
+     "id": "secret",
+     "hidden": true
+    }
+   ],
+   "limit": 5,
+   "tasks": [
+    {
+     "id": "day",
+     "title": "",
+     "deadline": "2026-12-27"
+    },
+    {
+     "id": "six",
+     "title": "",
+     "deadline": "2026-12-27T18:00"
+    },
+    {
+     "id": "mon",
+     "title": "",
+     "deadline": "2026-12-28T09:00"
+    },
+    {
+     "id": "late",
+     "title": "",
+     "deadline": "2026-12-20",
+     "list": "home"
+    },
+    {
+     "id": "nine",
+     "title": "",
+     "deadline": "2026-12-27T09:00"
+    },
+    {
+     "id": "start",
+     "title": "",
+     "start": "2026-12-27T11:00"
+    },
+    {
+     "id": "hid",
+     "title": "",
+     "deadline": "2026-12-27",
+     "list": "secret"
+    },
+    {
+     "id": "done",
+     "title": "",
+     "deadline": "2026-12-27",
+     "done": "2026-12-27T01:00:00Z"
+    },
+    {
+     "id": "jan",
+     "title": "",
+     "deadline": "2027-01-12"
+    }
+   ],
+   "expect": {
+    "heading": "Deadlines",
+    "rows": [
+     {
+      "id": "late",
+      "label": "20 Dec",
+      "overdue": true
+     },
+     {
+      "id": "nine",
+      "label": "9 am",
+      "overdue": true
+     },
+     {
+      "id": "six",
+      "label": "6 pm",
+      "overdue": false
+     },
+     {
+      "id": "day",
+      "label": "Today",
+      "overdue": false
+     },
+     {
+      "id": "mon",
+      "label": "Mon 9 am",
+      "overdue": false
+     }
+    ],
+    "more": 1
+   }
+  },
+  {
+   "why": "all rows are due today",
+   "now": "2026-12-27T10:00",
+   "lists": [
+    {
+     "id": "home"
+    },
+    {
+     "id": "secret",
+     "hidden": true
+    }
+   ],
+   "limit": 5,
+   "tasks": [
+    {
+     "id": "a",
+     "title": "",
+     "deadline": "2026-12-27T18:00"
+    }
+   ],
+   "expect": {
+    "heading": "Due today",
+    "rows": [
+     {
+      "id": "a",
+      "label": "6 pm",
+      "overdue": false
+     }
+    ],
+    "more": 0
+   }
+  },
+  {
+   "why": "nothing due",
+   "now": "2026-12-27T10:00",
+   "lists": [
+    {
+     "id": "home"
+    },
+    {
+     "id": "secret",
+     "hidden": true
+    }
+   ],
+   "limit": 7,
+   "tasks": [
+    {
+     "id": "a",
+     "title": "",
+     "start": "2026-12-27"
+    }
+   ],
+   "expect": {
+    "heading": "Deadlines",
+    "rows": [],
+    "more": 0
+   }
+  }
+ ],
+ "moveToToday": [
+  {
+   "why": "time still ahead",
+   "now": "2026-12-27T10:00",
+   "start": "2026-12-25T18:00",
+   "expect": "2026-12-27T18:00"
+  },
+  {
+   "why": "time passed",
+   "now": "2026-12-27T10:00",
+   "start": "2026-12-25T09:00",
+   "expect": "2026-12-27"
+  },
+  {
+   "why": "this very minute",
+   "now": "2026-12-27T10:00",
+   "start": "2026-12-25T10:00",
+   "expect": "2026-12-27"
+  },
+  {
+   "why": "date only",
+   "now": "2026-12-27T10:00",
+   "start": "2026-12-25",
+   "expect": "2026-12-27"
+  },
+  {
+   "why": "no start (only a deadline passed)",
+   "now": "2026-12-27T10:00",
+   "start": null,
+   "expect": "2026-12-27"
+  },
+  {
+   "why": "from tomorrow",
+   "now": "2026-12-27T10:00",
+   "start": "2026-12-28T18:00",
+   "expect": "2026-12-27T18:00"
+  },
+  {
+   "why": "already today",
+   "now": "2026-12-27T10:00",
+   "start": "2026-12-27T08:00",
+   "expect": "2026-12-27T08:00"
+  }
+ ]
+}

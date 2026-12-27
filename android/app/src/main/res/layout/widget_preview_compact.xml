@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sample shown in the widget picker only. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_solid"
+    android:orientation="vertical"
+    android:padding="16dp"
+    tools:ignore="HardcodedText">
+
+    <TextView
+        style="@style/WidgetTitle"
+        android:layout_width="match_parent"
+        android:fontFamily="sans-serif-medium"
+        android:text="Due today" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+
+        <TextView
+            style="@style/WidgetTitle"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="Send lab slides" />
+
+        <TextView
+            style="@style/WidgetTime"
+            android:text="6 pm"
+            android:textColor="@color/muted" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+
+        <TextView
+            style="@style/WidgetTitle"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="Book badminton court" />
+
+        <TextView
+            style="@style/WidgetTime"
+            android:text="6:30 pm"
+            android:textColor="@color/muted" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+
+        <TextView
+            style="@style/WidgetTitle"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="Pay internet bill" />
+
+        <TextView
+            style="@style/WidgetTime"
+            android:text="7 pm"
+            android:textColor="@color/muted" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+
+        <TextView
+            style="@style/WidgetTitle"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="Call home" />
+
+        <TextView
+            style="@style/WidgetTime"
+            android:text="8 pm"
+            android:textColor="@color/muted" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+
+        <TextView
+            style="@style/WidgetTitle"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="Submit assignment" />
+
+        <TextView
+            style="@style/WidgetTime"
+            android:text="9 pm"
+            android:textColor="@color/muted" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,1255 @@
+{
+ "merge": [
+  {
+   "why": "new on this device",
+   "local": null,
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Report",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "dirty": [],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "title": {
+       "v": "Report",
+       "t": "1766800000001-0000-aaaaaaaa",
+       "b": ""
+      },
+      "deadline": {
+       "v": "2026-12-28T18:00",
+       "t": "1766800000001-0000-aaaaaaaa",
+       "b": ""
+      }
+     }
+    },
+    "conflicts": []
+   }
+  },
+  {
+   "why": "rename here and new deadline there both stay",
+   "local": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "DL report",
+      "t": "1766800000005-0000-aaaaaaaa",
+      "b": "1766800000001-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Report",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "deadline": {
+      "v": "2026-12-29",
+      "t": "1766800000006-0000-bbbbbbbb",
+      "b": "1766800000001-0000-aaaaaaaa"
+     }
+    }
+   },
+   "dirty": [
+    "title"
+   ],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "title": {
+       "v": "DL report",
+       "t": "1766800000005-0000-aaaaaaaa",
+       "b": "1766800000001-0000-aaaaaaaa"
+      },
+      "deadline": {
+       "v": "2026-12-29",
+       "t": "1766800000006-0000-bbbbbbbb",
+       "b": "1766800000001-0000-aaaaaaaa"
+      }
+     }
+    },
+    "conflicts": []
+   }
+  },
+  {
+   "why": "same field, ours is older and not sent yet: conflict, theirs shown",
+   "local": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Ours",
+      "t": "1766800000005-0000-aaaaaaaa",
+      "b": "1766800000001-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Theirs",
+      "t": "1766800000006-0000-bbbbbbbb",
+      "b": "1766800000001-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "dirty": [
+    "title"
+   ],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "title": {
+       "v": "Theirs",
+       "t": "1766800000006-0000-bbbbbbbb",
+       "b": "1766800000001-0000-aaaaaaaa"
+      },
+      "deadline": {
+       "v": "2026-12-28T18:00",
+       "t": "1766800000001-0000-aaaaaaaa",
+       "b": ""
+      }
+     }
+    },
+    "conflicts": [
+     {
+      "name": "title",
+      "v": "Ours",
+      "t": "1766800000005-0000-aaaaaaaa"
+     }
+    ]
+   }
+  },
+  {
+   "why": "same field, ours is newer: conflict, ours shown",
+   "local": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Ours",
+      "t": "1766800000007-0000-aaaaaaaa",
+      "b": "1766800000001-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Theirs",
+      "t": "1766800000006-0000-bbbbbbbb",
+      "b": "1766800000001-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "dirty": [
+    "title"
+   ],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "title": {
+       "v": "Ours",
+       "t": "1766800000007-0000-aaaaaaaa",
+       "b": "1766800000001-0000-aaaaaaaa"
+      },
+      "deadline": {
+       "v": "2026-12-28T18:00",
+       "t": "1766800000001-0000-aaaaaaaa",
+       "b": ""
+      }
+     }
+    },
+    "conflicts": [
+     {
+      "name": "title",
+      "v": "Theirs",
+      "t": "1766800000006-0000-bbbbbbbb"
+     }
+    ]
+   }
+  },
+  {
+   "why": "ours was already sent, they wrote without seeing it: conflict here too",
+   "local": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Ours",
+      "t": "1766800000005-0000-aaaaaaaa",
+      "b": "1766800000001-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Theirs",
+      "t": "1766800000006-0000-bbbbbbbb",
+      "b": "1766800000001-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "dirty": [],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "title": {
+       "v": "Theirs",
+       "t": "1766800000006-0000-bbbbbbbb",
+       "b": "1766800000001-0000-aaaaaaaa"
+      },
+      "deadline": {
+       "v": "2026-12-28T18:00",
+       "t": "1766800000001-0000-aaaaaaaa",
+       "b": ""
+      }
+     }
+    },
+    "conflicts": [
+     {
+      "name": "title",
+      "v": "Ours",
+      "t": "1766800000005-0000-aaaaaaaa"
+     }
+    ]
+   }
+  },
+  {
+   "why": "they saw ours, then changed it: no conflict",
+   "local": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Ours",
+      "t": "1766800000005-0000-aaaaaaaa",
+      "b": "1766800000001-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Theirs",
+      "t": "1766800000006-0000-bbbbbbbb",
+      "b": "1766800000005-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "dirty": [],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "title": {
+       "v": "Theirs",
+       "t": "1766800000006-0000-bbbbbbbb",
+       "b": "1766800000005-0000-aaaaaaaa"
+      },
+      "deadline": {
+       "v": "2026-12-28T18:00",
+       "t": "1766800000001-0000-aaaaaaaa",
+       "b": ""
+      }
+     }
+    },
+    "conflicts": []
+   }
+  },
+  {
+   "why": "two later edits arrive at once, we changed nothing: no conflict",
+   "local": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Report",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Third",
+      "t": "1766800000008-0000-bbbbbbbb",
+      "b": "1766800000006-0000-bbbbbbbb"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "dirty": [],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "title": {
+       "v": "Third",
+       "t": "1766800000008-0000-bbbbbbbb",
+       "b": "1766800000006-0000-bbbbbbbb"
+      },
+      "deadline": {
+       "v": "2026-12-28T18:00",
+       "t": "1766800000001-0000-aaaaaaaa",
+       "b": ""
+      }
+     }
+    },
+    "conflicts": []
+   }
+  },
+  {
+   "why": "two later edits arrive at once, ours was never sent: conflict",
+   "local": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Ours",
+      "t": "1766800000005-0000-aaaaaaaa",
+      "b": "1766800000001-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Third",
+      "t": "1766800000008-0000-bbbbbbbb",
+      "b": "1766800000006-0000-bbbbbbbb"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "dirty": [
+    "title"
+   ],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "title": {
+       "v": "Third",
+       "t": "1766800000008-0000-bbbbbbbb",
+       "b": "1766800000006-0000-bbbbbbbb"
+      },
+      "deadline": {
+       "v": "2026-12-28T18:00",
+       "t": "1766800000001-0000-aaaaaaaa",
+       "b": ""
+      }
+     }
+    },
+    "conflicts": [
+     {
+      "name": "title",
+      "v": "Ours",
+      "t": "1766800000005-0000-aaaaaaaa"
+     }
+    ]
+   }
+  },
+  {
+   "why": "ours reached them but the reply was lost, then they changed it knowingly: no conflict",
+   "local": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Ours",
+      "t": "1766800000005-0000-aaaaaaaa",
+      "b": "1766800000001-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Theirs",
+      "t": "1766800000008-0000-bbbbbbbb",
+      "b": "1766800000005-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "dirty": [
+    "title"
+   ],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "title": {
+       "v": "Theirs",
+       "t": "1766800000008-0000-bbbbbbbb",
+       "b": "1766800000005-0000-aaaaaaaa"
+      },
+      "deadline": {
+       "v": "2026-12-28T18:00",
+       "t": "1766800000001-0000-aaaaaaaa",
+       "b": ""
+      }
+     }
+    },
+    "conflicts": []
+   }
+  },
+  {
+   "why": "an edit of the next occurrence loses to a later copy from the task before it: note",
+   "local": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Edited",
+      "t": "1766800000005-0000-aaaaaaaa",
+      "b": "1766800000001-0000-aaaaaaaa"
+     }
+    }
+   },
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Copied",
+      "t": "1766800000006-0000-bbbbbbbb",
+      "b": "1766800000006-0000-bbbbbbbb"
+     }
+    }
+   },
+   "dirty": [],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "title": {
+       "v": "Copied",
+       "t": "1766800000006-0000-bbbbbbbb",
+       "b": "1766800000006-0000-bbbbbbbb"
+      }
+     }
+    },
+    "conflicts": [
+     {
+      "name": "title",
+      "v": "Edited",
+      "t": "1766800000005-0000-aaaaaaaa"
+     }
+    ]
+   }
+  },
+  {
+   "why": "two copies, nothing typed: no conflict",
+   "local": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Older",
+      "t": "1766800000005-0000-aaaaaaaa",
+      "b": "1766800000005-0000-aaaaaaaa"
+     }
+    }
+   },
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Newer",
+      "t": "1766800000006-0000-bbbbbbbb",
+      "b": "1766800000006-0000-bbbbbbbb"
+     }
+    }
+   },
+   "dirty": [],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "title": {
+       "v": "Newer",
+       "t": "1766800000006-0000-bbbbbbbb",
+       "b": "1766800000006-0000-bbbbbbbb"
+      }
+     }
+    },
+    "conflicts": []
+   }
+  },
+  {
+   "why": "two edits by one device, the first arrived but its reply was lost: no conflict",
+   "local": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "One",
+      "t": "1766800000005-0000-bbbbbbbb",
+      "b": "1766800000001-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Two",
+      "t": "1766800000006-0000-bbbbbbbb",
+      "b": "1766800000001-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "dirty": [],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "title": {
+       "v": "Two",
+       "t": "1766800000006-0000-bbbbbbbb",
+       "b": "1766800000001-0000-aaaaaaaa"
+      },
+      "deadline": {
+       "v": "2026-12-28T18:00",
+       "t": "1766800000001-0000-aaaaaaaa",
+       "b": ""
+      }
+     }
+    },
+    "conflicts": []
+   }
+  },
+  {
+   "why": "same new value on both sides: no conflict",
+   "local": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Same",
+      "t": "1766800000005-0000-aaaaaaaa",
+      "b": "1766800000001-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Same",
+      "t": "1766800000006-0000-bbbbbbbb",
+      "b": "1766800000001-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "dirty": [
+    "title"
+   ],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "title": {
+       "v": "Same",
+       "t": "1766800000006-0000-bbbbbbbb",
+       "b": "1766800000001-0000-aaaaaaaa"
+      },
+      "deadline": {
+       "v": "2026-12-28T18:00",
+       "t": "1766800000001-0000-aaaaaaaa",
+       "b": ""
+      }
+     }
+    },
+    "conflicts": []
+   }
+  },
+  {
+   "why": "priority is not worth a conflict note",
+   "local": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "prio": {
+      "v": 1,
+      "t": "1766800000005-0000-aaaaaaaa",
+      "b": "1766800000001-0000-aaaaaaaa"
+     }
+    }
+   },
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "prio": {
+      "v": 0,
+      "t": "1766800000006-0000-bbbbbbbb",
+      "b": "1766800000001-0000-aaaaaaaa"
+     }
+    }
+   },
+   "dirty": [
+    "prio"
+   ],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "prio": {
+       "v": 0,
+       "t": "1766800000006-0000-bbbbbbbb",
+       "b": "1766800000001-0000-aaaaaaaa"
+      }
+     }
+    },
+    "conflicts": []
+   }
+  },
+  {
+   "why": "clearing a deadline against a new one: conflict with null",
+   "local": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Report",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "deadline": {
+      "v": null,
+      "t": "1766800000005-0000-aaaaaaaa",
+      "b": "1766800000001-0000-aaaaaaaa"
+     }
+    }
+   },
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Report",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "deadline": {
+      "v": "2026-12-30",
+      "t": "1766800000006-0000-bbbbbbbb",
+      "b": "1766800000001-0000-aaaaaaaa"
+     }
+    }
+   },
+   "dirty": [
+    "deadline"
+   ],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "title": {
+       "v": "Report",
+       "t": "1766800000001-0000-aaaaaaaa",
+       "b": ""
+      },
+      "deadline": {
+       "v": "2026-12-30",
+       "t": "1766800000006-0000-bbbbbbbb",
+       "b": "1766800000001-0000-aaaaaaaa"
+      }
+     }
+    },
+    "conflicts": [
+     {
+      "name": "deadline",
+      "v": null,
+      "t": "1766800000005-0000-aaaaaaaa"
+     }
+    ]
+   }
+  },
+  {
+   "why": "an old edit does not revive a deleted task",
+   "local": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Report",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "deleted": {
+      "v": true,
+      "t": "1766800000009-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Old edit",
+      "t": "1766800000004-0000-bbbbbbbb",
+      "b": "1766800000001-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "dirty": [],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "title": {
+       "v": "Old edit",
+       "t": "1766800000004-0000-bbbbbbbb",
+       "b": "1766800000001-0000-aaaaaaaa"
+      },
+      "deadline": {
+       "v": "2026-12-28T18:00",
+       "t": "1766800000001-0000-aaaaaaaa",
+       "b": ""
+      },
+      "deleted": {
+       "v": true,
+       "t": "1766800000009-0000-aaaaaaaa",
+       "b": ""
+      }
+     }
+    },
+    "conflicts": []
+   }
+  },
+  {
+   "why": "a newer edit does not revive it either",
+   "local": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Report",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "deleted": {
+      "v": true,
+      "t": "1766800000003-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "New edit",
+      "t": "1766800000009-0000-bbbbbbbb",
+      "b": "1766800000001-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "dirty": [],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "title": {
+       "v": "New edit",
+       "t": "1766800000009-0000-bbbbbbbb",
+       "b": "1766800000001-0000-aaaaaaaa"
+      },
+      "deadline": {
+       "v": "2026-12-28T18:00",
+       "t": "1766800000001-0000-aaaaaaaa",
+       "b": ""
+      },
+      "deleted": {
+       "v": true,
+       "t": "1766800000003-0000-aaaaaaaa",
+       "b": ""
+      }
+     }
+    },
+    "conflicts": []
+   }
+  },
+  {
+   "why": "undo brings the same task back",
+   "local": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Report",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "deleted": {
+      "v": true,
+      "t": "1766800000003-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Report",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "deleted": {
+      "v": false,
+      "t": "1766800000004-0000-bbbbbbbb",
+      "b": "1766800000003-0000-aaaaaaaa"
+     }
+    }
+   },
+   "dirty": [],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "title": {
+       "v": "Report",
+       "t": "1766800000001-0000-aaaaaaaa",
+       "b": ""
+      },
+      "deadline": {
+       "v": "2026-12-28T18:00",
+       "t": "1766800000001-0000-aaaaaaaa",
+       "b": ""
+      },
+      "deleted": {
+       "v": false,
+       "t": "1766800000004-0000-bbbbbbbb",
+       "b": "1766800000003-0000-aaaaaaaa"
+      }
+     }
+    },
+    "conflicts": []
+   }
+  },
+  {
+   "why": "unknown fields from a newer app survive",
+   "local": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Report",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Report",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "colour": {
+      "v": "green",
+      "t": "1766800000002-0000-bbbbbbbb",
+      "b": ""
+     }
+    }
+   },
+   "dirty": [],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "title": {
+       "v": "Report",
+       "t": "1766800000001-0000-aaaaaaaa",
+       "b": ""
+      },
+      "deadline": {
+       "v": "2026-12-28T18:00",
+       "t": "1766800000001-0000-aaaaaaaa",
+       "b": ""
+      },
+      "colour": {
+       "v": "green",
+       "t": "1766800000002-0000-bbbbbbbb",
+       "b": ""
+      }
+     }
+    },
+    "conflicts": []
+   }
+  },
+  {
+   "why": "equal stamps, different values: larger text wins on both sides",
+   "local": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Apple",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "remote": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Banana",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "dirty": [],
+   "expect": {
+    "record": {
+     "id": "t1",
+     "type": "task",
+     "f": {
+      "title": {
+       "v": "Banana",
+       "t": "1766800000001-0000-aaaaaaaa",
+       "b": ""
+      }
+     }
+    },
+    "conflicts": []
+   }
+  }
+ ],
+ "edit": [
+  {
+   "why": "first edit after a sync: b is the stamp it replaces",
+   "record": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Report",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "changes": {
+    "title": "One"
+   },
+   "t": "1766800000005-0000-aaaaaaaa",
+   "dirty": [],
+   "expect": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "One",
+      "t": "1766800000005-0000-aaaaaaaa",
+      "b": "1766800000001-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   }
+  },
+  {
+   "why": "second edit before the sync: b stays",
+   "record": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "One",
+      "t": "1766800000005-0000-aaaaaaaa",
+      "b": "1766800000001-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "changes": {
+    "title": "Two"
+   },
+   "t": "1766800000006-0000-aaaaaaaa",
+   "dirty": [
+    "title"
+   ],
+   "expect": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Two",
+      "t": "1766800000006-0000-aaaaaaaa",
+      "b": "1766800000001-0000-aaaaaaaa"
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   }
+  },
+  {
+   "why": "new field: b is empty",
+   "record": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Report",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   },
+   "changes": {
+    "notes": "x"
+   },
+   "t": "1766800000005-0000-aaaaaaaa",
+   "dirty": [],
+   "expect": {
+    "id": "t1",
+    "type": "task",
+    "f": {
+     "title": {
+      "v": "Report",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "deadline": {
+      "v": "2026-12-28T18:00",
+      "t": "1766800000001-0000-aaaaaaaa",
+      "b": ""
+     },
+     "notes": {
+      "v": "x",
+      "t": "1766800000005-0000-aaaaaaaa",
+      "b": ""
+     }
+    }
+   }
+  }
+ ]
+}

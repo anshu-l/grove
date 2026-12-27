@@ -1,0 +1,13 @@
+.DS_Store
+.build/
+build/
+dist/
+shots/
+.gradle/
+.kotlin/
+local.properties
+*.keystore
+*.jks
+*.apk
+*.zip
+.env*

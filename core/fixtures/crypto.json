@@ -1,0 +1,156 @@
+{
+ "version": 2,
+ "secretHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+ "secret": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+ "space": "419b33179089304cff4c25ca9d357dac",
+ "bonjourId": "419b33179089304c",
+ "encKeyHex": "acaa9ddc784146da5ff08df77966a367069983d22f90f0a2c2638f7d689cf214",
+ "sealed": [
+  {
+   "why": "request",
+   "aad": "req",
+   "nonceHex": "a0a1a2a3a4a5a6a7a8a9aaab",
+   "plaintext": "{\"rid\":\"r-5b7d4e8fa1b2\",\"since\":\"\",\"records\":[{\"id\":\"3f2a9c1e-5b7d-4e8f-a1b2-c3d4e5f60718\",\"type\":\"task\",\"f\":{\"title\":{\"v\":\"माँ को call karna ☎️\",\"t\":\"1766800000000-0000-a1b2c3d4\",\"b\":\"\"}}}],\"wait\":0,\"name\":\"Pixel\",\"hello\":\"a1b2c3d4\"}",
+   "body": "oKGio6SlpqeoqaqrLt-Gkl3s8XaUIOJzktgSxDySChzj0nIgNQ8fsmx10L-5d9tgPsbcMpGY-ahPu0bhS_sprusfiX3o4BxQNTQkSkNQSlA62Dqa7PrazbNPAQuqd5tezcyEvJmtB3O4BwOXU7m271RVGlW5vRkFsStz-Jqs3JHJzEqUFToQMlb3W585Qn-ehLCUNz2iH92IqWPAhNkZlKFMyOOTIGT3Ab84fnSgwjbwKkGS_SEJbsFf0FjURg33TTTwtHeQTtRMqAqSEZRuKcRzMVQbD2IVQ4tQhBaU50reh_9Jla4n8pHbSetKJyKi_x5tNbq3dXagWOHJ1A0RNO9pn_SJLOSBQbzhOJ2NFTBsRt8T"
+  },
+  {
+   "why": "reply to that request",
+   "aad": "res:r-5b7d4e8fa1b2",
+   "nonceHex": "c0c1c2c3c4c5c6c7c8c9cacb",
+   "plaintext": "{\"records\":[],\"cursor\":\"e1:1\",\"more\":false,\"now\":\"2026-12-27T04:30:00Z\"}",
+   "body": "wMHCw8TFxsfIycrLvuHJCDvAe6MeSIukyfqRQAHJi3noOErr_2g3_fJBGkU68tHRC674Np2PHninGv_c5Kod6SOzP2mwEQfcaTZYr2mLptY7w01O7uWE9WQ6lbDJMLd6jakeCw"
+  }
+ ],
+ "mustFail": [
+  {
+   "why": "one bit changed",
+   "aad": "req",
+   "body": "oKGio6SlpqeoqaqrLt-Gkl3s8XaVIOJzktgSxDySChzj0nIgNQ8fsmx10L-5d9tgPsbcMpGY-ahPu0bhS_sprusfiX3o4BxQNTQkSkNQSlA62Dqa7PrazbNPAQuqd5tezcyEvJmtB3O4BwOXU7m271RVGlW5vRkFsStz-Jqs3JHJzEqUFToQMlb3W585Qn-ehLCUNz2iH92IqWPAhNkZlKFMyOOTIGT3Ab84fnSgwjbwKkGS_SEJbsFf0FjURg33TTTwtHeQTtRMqAqSEZRuKcRzMVQbD2IVQ4tQhBaU50reh_9Jla4n8pHbSetKJyKi_x5tNbq3dXagWOHJ1A0RNO9pn_SJLOSBQbzhOJ2NFTBsRt8T"
+  },
+  {
+   "why": "a request sent back as the reply",
+   "aad": "res:r-5b7d4e8fa1b2",
+   "body": "oKGio6SlpqeoqaqrLt-Gkl3s8XaUIOJzktgSxDySChzj0nIgNQ8fsmx10L-5d9tgPsbcMpGY-ahPu0bhS_sprusfiX3o4BxQNTQkSkNQSlA62Dqa7PrazbNPAQuqd5tezcyEvJmtB3O4BwOXU7m271RVGlW5vRkFsStz-Jqs3JHJzEqUFToQMlb3W585Qn-ehLCUNz2iH92IqWPAhNkZlKFMyOOTIGT3Ab84fnSgwjbwKkGS_SEJbsFf0FjURg33TTTwtHeQTtRMqAqSEZRuKcRzMVQbD2IVQ4tQhBaU50reh_9Jla4n8pHbSetKJyKi_x5tNbq3dXagWOHJ1A0RNO9pn_SJLOSBQbzhOJ2NFTBsRt8T"
+  },
+  {
+   "why": "a reply used as a request",
+   "aad": "req",
+   "body": "wMHCw8TFxsfIycrLvuHJCDvAe6MeSIukyfqRQAHJi3noOErr_2g3_fJBGkU68tHRC674Np2PHninGv_c5Kod6SOzP2mwEQfcaTZYr2mLptY7w01O7uWE9WQ6lbDJMLd6jakeCw"
+  },
+  {
+   "why": "an old reply given to a newer request",
+   "aad": "res:r-000000000000",
+   "body": "wMHCw8TFxsfIycrLvuHJCDvAe6MeSIukyfqRQAHJi3noOErr_2g3_fJBGkU68tHRC674Np2PHninGv_c5Kod6SOzP2mwEQfcaTZYr2mLptY7w01O7uWE9WQ6lbDJMLd6jakeCw"
+  },
+  {
+   "why": "another secret",
+   "aad": "req",
+   "body": "oKGio6SlpqeoqaqrjF_Lnmpp3ZL1f0taCRVLS7ZlkbpVcYbe-3gVT54ds5CFL7zvwuvjKqvqQcN7EYoV5kxVLLjNvd-hy3wRh1jFi5mVYhLhtgrIHzofVg3TemRfuYvu4tAC8qNJMod0FUSafZaEufpSDnBOCsPtXYneS2yF8Z_10ObK51KowReQeemy-oaX3uBfG-yz2rej6hqkQSHtXU9eFNs9xygNgl1rf-EVeJLYn-M-Fk8VV2F7NXhYZXw5a8kDf92MuDyhxUIaso0VMvtQQIPxDUdICm3YG2vKT1nYXwCGNgC9kbwM4MFhVkS0mXNL-pH7YCFZOosxK_MFqrwVc7qNBCWy0l-YTEJ9XWQRX_ok"
+  },
+  {
+   "why": "cut short",
+   "aad": "req",
+   "body": "oKGio6SlpqeoqaqrLt-Gkl3s8XaUIOJzktgS"
+  },
+  {
+   "why": "empty",
+   "aad": "req",
+   "body": ""
+  },
+  {
+   "why": "not base64url",
+   "aad": "req",
+   "body": "hello world!"
+  }
+ ],
+ "pair": {
+  "build": {
+   "secretHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+   "hosts": [
+    "192.168.1.20",
+    "10.0.0.5"
+   ],
+   "port": 47800,
+   "name": "Study Mac (2)",
+   "link": "grove://pair?v=2&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&h=192.168.1.20,10.0.0.5&p=47800&n=Study%20Mac%20%282%29"
+  },
+  "parse": [
+   {
+    "why": "as built",
+    "link": "grove://pair?v=2&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&h=192.168.1.20,10.0.0.5&p=47800&n=Study%20Mac%20%282%29",
+    "hosts": [
+     "192.168.1.20",
+     "10.0.0.5"
+    ],
+    "port": 47800,
+    "name": "Study Mac (2)"
+   },
+   {
+    "why": "any order, unknown parts ignored",
+    "link": "grove://pair?n=Mac&x=1&p=8787&h=10.0.2.2&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&v=2",
+    "hosts": [
+     "10.0.2.2"
+    ],
+    "port": 8787,
+    "name": "Mac"
+   },
+   {
+    "why": "no hints: the network finds the Mac",
+    "link": "grove://pair?v=2&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+    "hosts": [],
+    "port": null,
+    "name": "Mac"
+   },
+   {
+    "why": "hints that are not on a local network are dropped",
+    "link": "grove://pair?v=2&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&h=8.8.8.8,evil.example,192.168.1.300,172.32.0.1,172.20.10.1&p=99999&n=%20",
+    "hosts": [
+     "172.20.10.1"
+    ],
+    "port": null,
+    "name": "Mac"
+   },
+   {
+    "why": "control and direction characters leave the name",
+    "link": "grove://pair?v=2&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&n=A%E2%80%AEB%0AC",
+    "hosts": [],
+    "port": null,
+    "name": "ABC"
+   }
+  ],
+  "reject": [
+   {
+    "why": "old version",
+    "link": "grove://pair?v=1&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&h=192.168.1.20,10.0.0.5&p=47800&n=Study%20Mac%20%282%29"
+   },
+   {
+    "why": "no version",
+    "link": "grove://pair?s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&h=192.168.1.20,10.0.0.5&p=47800&n=Study%20Mac%20%282%29"
+   },
+   {
+    "why": "short secret",
+    "link": "grove://pair?v=2&s=AAEC&h=192.168.1.20,10.0.0.5&p=47800&n=Study%20Mac%20%282%29"
+   },
+   {
+    "why": "no secret",
+    "link": "grove://pair?v=2&h=10.0.0.5&p=1"
+   },
+   {
+    "why": "padded secret",
+    "link": "grove://pair?v=2&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=&h=192.168.1.20,10.0.0.5&p=47800&n=Study%20Mac%20%282%29"
+   },
+   {
+    "why": "name given twice",
+    "link": "grove://pair?v=2&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&h=192.168.1.20,10.0.0.5&p=47800&n=Study%20Mac%20%282%29&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+   },
+   {
+    "why": "other action",
+    "link": "grove://open?v=2&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&h=192.168.1.20,10.0.0.5&p=47800&n=Study%20Mac%20%282%29"
+   },
+   {
+    "why": "not a link",
+    "link": "hello"
+   }
+  ]
+ }
+}

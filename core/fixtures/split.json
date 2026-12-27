@@ -1,0 +1,794 @@
+{
+ "contexts": {
+  "ist": {
+   "now": "2026-12-27T10:00",
+   "at": "2026-12-27T04:30:00Z",
+   "tz": "Asia/Kolkata",
+   "note": "Sunday morning"
+  },
+  "istNight": {
+   "now": "2026-12-27T21:30",
+   "at": "2026-12-27T16:00:00Z",
+   "tz": "Asia/Kolkata",
+   "note": "Sunday night"
+  },
+  "istLate": {
+   "now": "2027-01-01T00:20",
+   "at": "2026-12-31T18:50:00Z",
+   "tz": "Asia/Kolkata",
+   "note": "just after midnight; still last year in UTC"
+  },
+  "nySpring": {
+   "now": "2026-03-08T01:30",
+   "at": "2026-03-08T06:30:00Z",
+   "tz": "America/New_York",
+   "note": "half an hour before the clock jumps 02:00 to 03:00"
+  },
+  "nyAutumn": {
+   "now": "2026-11-01T01:30",
+   "at": "2026-11-01T05:30:00Z",
+   "tz": "America/New_York",
+   "note": "first 01:30; the hour repeats at 02:00"
+  }
+ },
+ "cases": [
+  {
+   "ctx": "ist",
+   "text": "Submit the DL assignment at six, call Mum at eight tonight, and book a badminton court.",
+   "parts": [
+    "Submit the DL assignment at six",
+    "call Mum at eight tonight",
+    "book a badminton court"
+   ],
+   "tasks": [
+    {
+     "title": "Submit the DL assignment",
+     "start": "2026-12-27T18:00",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 25,
+       "end": 31,
+       "text": "at six",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "title": "call Mum",
+     "start": "2026-12-27T20:00",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 9,
+       "end": 25,
+       "text": "at eight tonight"
+      }
+     ]
+    },
+    {
+     "title": "book a badminton court",
+     "spans": []
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "Kal 6 baje slides bhejna aur Mum ko call karna.",
+   "parts": [
+    "Kal 6 baje slides bhejna",
+    "Mum ko call karna"
+   ],
+   "tasks": [
+    {
+     "title": "slides bhejna",
+     "start": "2026-12-28T18:00",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 0,
+       "end": 10,
+       "text": "Kal 6 baje",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "title": "Mum ko call karna",
+     "spans": []
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "kal 6 baje slides bhejna aur 8 baje Mum ko call karna",
+   "parts": [
+    "kal 6 baje slides bhejna",
+    "8 baje Mum ko call karna"
+   ],
+   "tasks": [
+    {
+     "title": "slides bhejna",
+     "start": "2026-12-28T18:00",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 0,
+       "end": 10,
+       "text": "kal 6 baje",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "title": "Mum ko call karna",
+     "start": "2026-12-28T20:00",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 0,
+       "end": 6,
+       "text": "8 baje",
+       "guess": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "Tomorrow at 5 gym class and at 8 call Raj",
+   "parts": [
+    "Tomorrow at 5 gym class",
+    "at 8 call Raj"
+   ],
+   "tasks": [
+    {
+     "title": "gym class",
+     "start": "2026-12-28T17:00",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 0,
+       "end": 13,
+       "text": "Tomorrow at 5",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "title": "call Raj",
+     "start": "2026-12-28T20:00",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 0,
+       "end": 4,
+       "text": "at 8",
+       "guess": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "Tomorrow, call mum and buy milk",
+   "parts": [
+    "Tomorrow, call mum",
+    "buy milk"
+   ],
+   "tasks": [
+    {
+     "title": "call mum",
+     "start": "2026-12-28",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 0,
+       "end": 8,
+       "text": "Tomorrow"
+      }
+     ]
+    },
+    {
+     "title": "buy milk",
+     "spans": []
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "call mum tomorrow, email Raj at 5, buy milk",
+   "parts": [
+    "call mum tomorrow",
+    "email Raj at 5",
+    "buy milk"
+   ],
+   "tasks": [
+    {
+     "title": "call mum",
+     "start": "2026-12-28",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 9,
+       "end": 17,
+       "text": "tomorrow"
+      }
+     ]
+    },
+    {
+     "title": "email Raj",
+     "start": "2026-12-28T17:00",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 10,
+       "end": 14,
+       "text": "at 5",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "title": "buy milk",
+     "spans": []
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "buy milk and eggs",
+   "parts": [
+    "buy milk and eggs"
+   ],
+   "tasks": [
+    {
+     "title": "buy milk and eggs",
+     "spans": []
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "buy milk, eggs and bread",
+   "parts": [
+    "buy milk, eggs and bread"
+   ],
+   "tasks": [
+    {
+     "title": "buy milk, eggs and bread",
+     "spans": []
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "buy milk, eggs and call mum",
+   "parts": [
+    "buy milk, eggs",
+    "call mum"
+   ],
+   "tasks": [
+    {
+     "title": "buy milk, eggs",
+     "spans": []
+    },
+    {
+     "title": "call mum",
+     "spans": []
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "buy milk and eggs tomorrow",
+   "parts": [
+    "buy milk and eggs tomorrow"
+   ],
+   "tasks": [
+    {
+     "title": "buy milk and eggs",
+     "start": "2026-12-28",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 18,
+       "end": 26,
+       "text": "tomorrow"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "buy milk and water bottles",
+   "parts": [
+    "buy milk and water bottles"
+   ],
+   "tasks": [
+    {
+     "title": "buy milk and water bottles",
+     "spans": []
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "buy milk and water the plants",
+   "parts": [
+    "buy milk",
+    "water the plants"
+   ],
+   "tasks": [
+    {
+     "title": "buy milk",
+     "spans": []
+    },
+    {
+     "title": "water the plants",
+     "spans": []
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "Buy milk, tomorrow 6pm",
+   "parts": [
+    "Buy milk, tomorrow 6pm"
+   ],
+   "tasks": [
+    {
+     "title": "Buy milk",
+     "start": "2026-12-28T18:00",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 10,
+       "end": 22,
+       "text": "tomorrow 6pm"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "call mum at 6 and dad at 8",
+   "parts": [
+    "call mum at 6",
+    "dad at 8"
+   ],
+   "tasks": [
+    {
+     "title": "call mum",
+     "start": "2026-12-27T18:00",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 9,
+       "end": 13,
+       "text": "at 6",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "title": "dad",
+     "start": "2026-12-27T20:00",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 4,
+       "end": 8,
+       "text": "at 8",
+       "guess": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "dentist at 5 and buy milk",
+   "parts": [
+    "dentist at 5",
+    "buy milk"
+   ],
+   "tasks": [
+    {
+     "title": "dentist",
+     "start": "2026-12-27T17:00",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 8,
+       "end": 12,
+       "text": "at 5",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "title": "buy milk",
+     "spans": []
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "meeting with Raj and Simran at 5",
+   "parts": [
+    "meeting with Raj and Simran at 5"
+   ],
+   "tasks": [
+    {
+     "title": "meeting with Raj and Simran",
+     "start": "2026-12-27T17:00",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 28,
+       "end": 32,
+       "text": "at 5",
+       "guess": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "clean and mop the floor",
+   "parts": [
+    "clean and mop the floor"
+   ],
+   "tasks": [
+    {
+     "title": "clean and mop the floor",
+     "spans": []
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "write the report and send it",
+   "parts": [
+    "write the report and send it"
+   ],
+   "tasks": [
+    {
+     "title": "write the report and send it",
+     "spans": []
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "gym every monday, wed and fri",
+   "parts": [
+    "gym every monday, wed and fri"
+   ],
+   "tasks": [
+    {
+     "title": "gym",
+     "start": "2026-12-28",
+     "repeat": {
+      "every": "week",
+      "n": 1,
+      "days": [ 1, 3, 5
+      ]
+     },
+     "spans": [
+      {
+       "kind": "repeat",
+       "start": 4,
+       "end": 29,
+       "text": "every monday, wed and fri"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "email Raj then call Simran",
+   "parts": [
+    "email Raj",
+    "call Simran"
+   ],
+   "tasks": [
+    {
+     "title": "email Raj",
+     "spans": []
+    },
+    {
+     "title": "call Simran",
+     "spans": []
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "sign the form, scan the form, and then email Raj at 5pm",
+   "parts": [
+    "sign the form",
+    "scan the form",
+    "email Raj at 5pm"
+   ],
+   "tasks": [
+    {
+     "title": "sign the form",
+     "spans": []
+    },
+    {
+     "title": "scan the form",
+     "spans": []
+    },
+    {
+     "title": "email Raj",
+     "start": "2026-12-27T17:00",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 10,
+       "end": 16,
+       "text": "at 5pm"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "Buy milk. Call Raj. High priority.",
+   "parts": [
+    "Buy milk",
+    "Call Raj. High priority"
+   ],
+   "tasks": [
+    {
+     "title": "Buy milk",
+     "spans": []
+    },
+    {
+     "title": "Call Raj",
+     "prio": 1,
+     "spans": [
+      {
+       "kind": "prio",
+       "start": 10,
+       "end": 23,
+       "text": "High priority"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "Call Dr. Mehta and pay the bill",
+   "parts": [
+    "Call Dr. Mehta",
+    "pay the bill"
+   ],
+   "tasks": [
+    {
+     "title": "Call Dr. Mehta",
+     "spans": []
+    },
+    {
+     "title": "pay the bill",
+     "spans": []
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "kal doodh aur bread lana",
+   "parts": [
+    "kal doodh aur bread lana"
+   ],
+   "tasks": [
+    {
+     "title": "doodh aur bread lana",
+     "start": "2026-12-28",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 0,
+       "end": 3,
+       "text": "kal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "doodh lana aur mummy ko call karna",
+   "parts": [
+    "doodh lana",
+    "mummy ko call karna"
+   ],
+   "tasks": [
+    {
+     "title": "doodh lana",
+     "spans": []
+    },
+    {
+     "title": "mummy ko call karna",
+     "spans": []
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "report bhejna phir bill bharna",
+   "parts": [
+    "report bhejna",
+    "bill bharna"
+   ],
+   "tasks": [
+    {
+     "title": "report bhejna",
+     "spans": []
+    },
+    {
+     "title": "bill bharna",
+     "spans": []
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "phir se call karna",
+   "parts": [
+    "phir se call karna"
+   ],
+   "tasks": [
+    {
+     "title": "phir se call karna",
+     "spans": []
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "दूध लाना और माँ को कॉल करना",
+   "parts": [
+    "दूध लाना",
+    "माँ को कॉल करना"
+   ],
+   "tasks": [
+    {
+     "title": "दूध लाना",
+     "spans": []
+    },
+    {
+     "title": "माँ को कॉल करना",
+     "spans": []
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "कल 6 बजे रिपोर्ट भेजना, फिर 8 बजे खाना",
+   "parts": [
+    "कल 6 बजे रिपोर्ट भेजना",
+    "8 बजे खाना"
+   ],
+   "tasks": [
+    {
+     "title": "रिपोर्ट भेजना",
+     "start": "2026-12-28T18:00",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 0,
+       "end": 8,
+       "text": "कल 6 बजे",
+       "guess": true
+      }
+     ]
+    },
+    {
+     "title": "खाना",
+     "start": "2026-12-28T20:00",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 0,
+       "end": 5,
+       "text": "8 बजे",
+       "guess": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "Kal gym jana hai aur parso exam hai",
+   "parts": [
+    "Kal gym jana hai",
+    "parso exam hai"
+   ],
+   "tasks": [
+    {
+     "title": "gym jana hai",
+     "start": "2026-12-28",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 0,
+       "end": 3,
+       "text": "Kal"
+      }
+     ]
+    },
+    {
+     "title": "exam hai",
+     "start": "2026-12-29",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 0,
+       "end": 5,
+       "text": "parso"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ctx": "ist",
+   "text": "call mum",
+   "parts": [
+    "call mum"
+   ],
+   "tasks": [
+    {
+     "title": "call mum",
+     "spans": []
+    }
+   ]
+  },
+  {
+   "ctx": "nySpring",
+   "text": "call Sam at 2:30am and email Lee at 9am",
+   "parts": [
+    "call Sam at 2:30am",
+    "email Lee at 9am"
+   ],
+   "tasks": [
+    {
+     "title": "call Sam",
+     "start": "2026-03-08T02:30",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 9,
+       "end": 18,
+       "text": "at 2:30am"
+      }
+     ]
+    },
+    {
+     "title": "email Lee",
+     "start": "2026-03-08T09:00",
+     "spans": [
+      {
+       "kind": "start",
+       "start": 10,
+       "end": 16,
+       "text": "at 9am"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

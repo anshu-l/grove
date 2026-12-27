@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plain HTTP on purpose: the only connection is to the paired Mac on the same network, every message is
+     sealed with AES-256-GCM first, and HttpLink refuses any address that is not a local one. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

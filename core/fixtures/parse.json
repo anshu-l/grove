@@ -1,0 +1,2669 @@
+{
+ "contexts": {
+  "ist": {
+   "now": "2026-12-27T10:00",
+   "at": "2026-12-27T04:30:00Z",
+   "tz": "Asia/Kolkata",
+   "note": "Sunday morning"
+  },
+  "istNight": {
+   "now": "2026-12-27T21:30",
+   "at": "2026-12-27T16:00:00Z",
+   "tz": "Asia/Kolkata",
+   "note": "Sunday night"
+  },
+  "istLate": {
+   "now": "2027-01-01T00:20",
+   "at": "2026-12-31T18:50:00Z",
+   "tz": "Asia/Kolkata",
+   "note": "just after midnight; still last year in UTC"
+  },
+  "nySpring": {
+   "now": "2026-03-08T01:30",
+   "at": "2026-03-08T06:30:00Z",
+   "tz": "America/New_York",
+   "note": "half an hour before the clock jumps 02:00 to 03:00"
+  },
+  "nyAutumn": {
+   "now": "2026-11-01T01:30",
+   "at": "2026-11-01T05:30:00Z",
+   "tz": "America/New_York",
+   "note": "first 01:30; the hour repeats at 02:00"
+  }
+ },
+ "cases": [
+  {
+   "ctx": "ist",
+   "text": "submit DL assignment tomorrow 6pm high #college",
+   "expect": {
+    "title": "submit DL assignment",
+    "start": "2026-12-28T18:00",
+    "prio": 1,
+    "list": "college",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 21,
+      "end": 33,
+      "text": "tomorrow 6pm"
+     },
+     {
+      "kind": "prio",
+      "start": 34,
+      "end": 38,
+      "text": "high"
+     },
+     {
+      "kind": "list",
+      "start": 39,
+      "end": 47,
+      "text": "#college"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "buy milk and eggs",
+   "expect": {
+    "title": "buy milk and eggs",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "buy high chair",
+   "expect": {
+    "title": "buy high chair",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "Call mum",
+   "expect": {
+    "title": "Call mum",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "Buy milk.",
+   "expect": {
+    "title": "Buy milk.",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "call mum today",
+   "expect": {
+    "title": "call mum",
+    "start": "2026-12-27",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 14,
+      "text": "today"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "pay rent tonight",
+   "expect": {
+    "title": "pay rent",
+    "start": "2026-12-27T20:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 16,
+      "text": "tonight",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "call mum at 8",
+   "expect": {
+    "title": "call mum",
+    "start": "2026-12-27T20:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 13,
+      "text": "at 8",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "call mum at six",
+   "expect": {
+    "title": "call mum",
+    "start": "2026-12-27T18:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 15,
+      "text": "at six",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "gym tomorrow at 6",
+   "expect": {
+    "title": "gym",
+    "start": "2026-12-28T18:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 4,
+      "end": 17,
+      "text": "tomorrow at 6",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "gym tomorrow at 8",
+   "expect": {
+    "title": "gym",
+    "start": "2026-12-28T08:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 4,
+      "end": 17,
+      "text": "tomorrow at 8",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "lunch at 1 with Raj",
+   "expect": {
+    "title": "lunch with Raj",
+    "start": "2026-12-27T13:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 6,
+      "end": 10,
+      "text": "at 1",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "call Raj at 9:30",
+   "expect": {
+    "title": "call Raj",
+    "start": "2026-12-27T21:30",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 16,
+      "text": "at 9:30",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "call Raj 6:30 pm",
+   "expect": {
+    "title": "call Raj",
+    "start": "2026-12-27T18:30",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 16,
+      "text": "6:30 pm"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "call Raj 6.30 p.m.",
+   "expect": {
+    "title": "call Raj",
+    "start": "2026-12-27T18:30",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 17,
+      "text": "6.30 p.m"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "call Raj at six thirty",
+   "expect": {
+    "title": "call Raj",
+    "start": "2026-12-27T18:30",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 22,
+      "text": "at six thirty",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "meeting 18:00",
+   "expect": {
+    "title": "meeting",
+    "start": "2026-12-27T18:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 8,
+      "end": 13,
+      "text": "18:00"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "standup 06:30",
+   "expect": {
+    "title": "standup",
+    "start": "2026-12-28T06:30",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 8,
+      "end": 13,
+      "text": "06:30"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "report by friday",
+   "expect": {
+    "title": "report",
+    "deadline": "2027-01-01",
+    "spans": [
+     {
+      "kind": "deadline",
+      "start": 7,
+      "end": 16,
+      "text": "by friday"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "report by friday at 6pm",
+   "expect": {
+    "title": "report",
+    "deadline": "2027-01-01T18:00",
+    "spans": [
+     {
+      "kind": "deadline",
+      "start": 7,
+      "end": 23,
+      "text": "by friday at 6pm"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "report due tomorrow",
+   "expect": {
+    "title": "report",
+    "deadline": "2026-12-28",
+    "spans": [
+     {
+      "kind": "deadline",
+      "start": 7,
+      "end": 19,
+      "text": "due tomorrow"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "deadline friday: tax form",
+   "expect": {
+    "title": "tax form",
+    "deadline": "2027-01-01",
+    "spans": [
+     {
+      "kind": "deadline",
+      "start": 0,
+      "end": 15,
+      "text": "deadline friday"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "submit till monday 5pm",
+   "expect": {
+    "title": "submit",
+    "deadline": "2026-12-28T17:00",
+    "spans": [
+     {
+      "kind": "deadline",
+      "start": 7,
+      "end": 22,
+      "text": "till monday 5pm"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "submit form before 12 jan",
+   "expect": {
+    "title": "submit form",
+    "deadline": "2027-01-12",
+    "spans": [
+     {
+      "kind": "deadline",
+      "start": 12,
+      "end": 25,
+      "text": "before 12 jan"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "submit form 12/1",
+   "expect": {
+    "title": "submit form",
+    "start": "2027-01-12",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 12,
+      "end": 16,
+      "text": "12/1"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "submit form on 12/1/2028",
+   "expect": {
+    "title": "submit form",
+    "start": "2028-01-12",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 12,
+      "end": 24,
+      "text": "on 12/1/2028"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "submit form 31/2",
+   "expect": {
+    "title": "submit form 31/2",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "add 1/2 cup sugar",
+   "expect": {
+    "title": "add 1/2 cup sugar",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "24/7 support contract",
+   "expect": {
+    "title": "24/7 support contract",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "Trip 2027-02-03",
+   "expect": {
+    "title": "Trip",
+    "start": "2027-02-03",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 5,
+      "end": 15,
+      "text": "2027-02-03"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "renew passport in 3 days",
+   "expect": {
+    "title": "renew passport",
+    "start": "2026-12-30",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 15,
+      "end": 24,
+      "text": "in 3 days"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "renew visa in 2 months",
+   "expect": {
+    "title": "renew visa",
+    "start": "2027-02-27",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 11,
+      "end": 22,
+      "text": "in 2 months"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "check oven in 30 min",
+   "expect": {
+    "title": "check oven",
+    "start": "2026-12-27T10:30",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 11,
+      "end": 20,
+      "text": "in 30 min"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "call back in 2 hours",
+   "expect": {
+    "title": "call back",
+    "start": "2026-12-27T12:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 10,
+      "end": 20,
+      "text": "in 2 hours"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "exam day after tomorrow at 9",
+   "expect": {
+    "title": "exam",
+    "start": "2026-12-29T09:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 5,
+      "end": 28,
+      "text": "day after tomorrow at 9",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "dentist day after at 5",
+   "expect": {
+    "title": "dentist",
+    "start": "2026-12-29T17:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 8,
+      "end": 22,
+      "text": "day after at 5",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "gym friday",
+   "expect": {
+    "title": "gym",
+    "start": "2027-01-01",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 4,
+      "end": 10,
+      "text": "friday"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "gym sunday",
+   "expect": {
+    "title": "gym",
+    "start": "2027-01-03",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 4,
+      "end": 10,
+      "text": "sunday"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "review next monday",
+   "expect": {
+    "title": "review",
+    "start": "2026-12-28",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 7,
+      "end": 18,
+      "text": "next monday"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "review next friday",
+   "expect": {
+    "title": "review",
+    "start": "2027-01-01",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 7,
+      "end": 18,
+      "text": "next friday"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "dentist on monday morning at 8",
+   "expect": {
+    "title": "dentist",
+    "start": "2026-12-28T08:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 8,
+      "end": 30,
+      "text": "on monday morning at 8"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "buy sun cream",
+   "expect": {
+    "title": "buy sun cream",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "movie sat 7pm",
+   "expect": {
+    "title": "movie",
+    "start": "2027-01-02T19:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 6,
+      "end": 13,
+      "text": "sat 7pm"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "party 31 dec 8pm",
+   "expect": {
+    "title": "party",
+    "start": "2026-12-31T20:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 6,
+      "end": 16,
+      "text": "31 dec 8pm"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "book flight for 5 jan",
+   "expect": {
+    "title": "book flight",
+    "start": "2027-01-05",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 12,
+      "end": 21,
+      "text": "for 5 jan"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "May 5 trip",
+   "expect": {
+    "title": "trip",
+    "start": "2027-05-05",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 5,
+      "text": "May 5"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "birthday 29 feb",
+   "expect": {
+    "title": "birthday",
+    "start": "2028-02-29",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 15,
+      "text": "29 feb"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "meet on the 5th",
+   "expect": {
+    "title": "meet",
+    "start": "2027-01-05",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 5,
+      "end": 15,
+      "text": "on the 5th"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "visit on the 1st floor",
+   "expect": {
+    "title": "visit on the 1st floor",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "tomorrow's agenda",
+   "expect": {
+    "title": "tomorrow's agenda",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "compare today and tomorrow",
+   "expect": {
+    "title": "compare today and tomorrow",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "lunch at noon",
+   "expect": {
+    "title": "lunch",
+    "start": "2026-12-27T12:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 6,
+      "end": 13,
+      "text": "at noon"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "buy midnight snack",
+   "expect": {
+    "title": "buy midnight snack",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "submit by midnight",
+   "expect": {
+    "title": "submit",
+    "deadline": "2026-12-27T23:59",
+    "spans": [
+     {
+      "kind": "deadline",
+      "start": 7,
+      "end": 18,
+      "text": "by midnight"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "walk tomorrow evening",
+   "expect": {
+    "title": "walk",
+    "start": "2026-12-28T18:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 5,
+      "end": 21,
+      "text": "tomorrow evening",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "call mum in the morning",
+   "expect": {
+    "title": "call mum",
+    "start": "2026-12-28T09:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 23,
+      "text": "in the morning",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "read in the evening",
+   "expect": {
+    "title": "read",
+    "start": "2026-12-27T18:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 5,
+      "end": 19,
+      "text": "in the evening",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "quarter past six tea",
+   "expect": {
+    "title": "tea",
+    "start": "2026-12-27T18:15",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 16,
+      "text": "quarter past six",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "call mum 9am today",
+   "expect": {
+    "title": "call mum",
+    "start": "2026-12-27T09:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 18,
+      "text": "9am today"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "call mum 9am",
+   "expect": {
+    "title": "call mum",
+    "start": "2026-12-28T09:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 12,
+      "text": "9am"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "at 6 call mum tomorrow",
+   "expect": {
+    "title": "call mum",
+    "start": "2026-12-28T18:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 4,
+      "text": "at 6",
+      "guess": true
+     },
+     {
+      "kind": "start",
+      "start": 14,
+      "end": 22,
+      "text": "tomorrow"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "arrive at 5 star hotel",
+   "expect": {
+    "title": "arrive at 5 star hotel",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "meeting 3 to 4 pm",
+   "expect": {
+    "title": "meeting",
+    "start": "2026-12-27T15:00",
+    "duration": 60,
+    "spans": [
+     {
+      "kind": "start",
+      "start": 8,
+      "end": 17,
+      "text": "3 to 4 pm"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "meeting 3-4pm tomorrow",
+   "expect": {
+    "title": "meeting",
+    "start": "2026-12-28T15:00",
+    "duration": 60,
+    "spans": [
+     {
+      "kind": "start",
+      "start": 8,
+      "end": 22,
+      "text": "3-4pm tomorrow"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "buy 10-15 apples",
+   "expect": {
+    "title": "buy 10-15 apples",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "read for 30 min",
+   "expect": {
+    "title": "read",
+    "duration": 30,
+    "spans": [
+     {
+      "kind": "duration",
+      "start": 5,
+      "end": 15,
+      "text": "for 30 min"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "gym 45m tomorrow 7am",
+   "expect": {
+    "title": "gym",
+    "start": "2026-12-28T07:00",
+    "duration": 45,
+    "spans": [
+     {
+      "kind": "duration",
+      "start": 4,
+      "end": 7,
+      "text": "45m"
+     },
+     {
+      "kind": "start",
+      "start": 8,
+      "end": 20,
+      "text": "tomorrow 7am"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "study 1.5 hours",
+   "expect": {
+    "title": "study",
+    "duration": 90,
+    "spans": [
+     {
+      "kind": "duration",
+      "start": 6,
+      "end": 15,
+      "text": "1.5 hours"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "study 1h30m at 5pm",
+   "expect": {
+    "title": "study",
+    "start": "2026-12-27T17:00",
+    "duration": 90,
+    "spans": [
+     {
+      "kind": "duration",
+      "start": 6,
+      "end": 11,
+      "text": "1h30m"
+     },
+     {
+      "kind": "start",
+      "start": 12,
+      "end": 18,
+      "text": "at 5pm"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "read for half an hour",
+   "expect": {
+    "title": "read",
+    "duration": 30,
+    "spans": [
+     {
+      "kind": "duration",
+      "start": 5,
+      "end": 21,
+      "text": "for half an hour"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "remind 1 hour before",
+   "expect": {
+    "title": "remind 1 hour before",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "urgent call bank",
+   "expect": {
+    "title": "call bank",
+    "prio": 1,
+    "spans": [
+     {
+      "kind": "prio",
+      "start": 0,
+      "end": 6,
+      "text": "urgent"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "call bank urgent",
+   "expect": {
+    "title": "call bank",
+    "prio": 1,
+    "spans": [
+     {
+      "kind": "prio",
+      "start": 10,
+      "end": 16,
+      "text": "urgent"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "call bank high priority",
+   "expect": {
+    "title": "call bank",
+    "prio": 1,
+    "spans": [
+     {
+      "kind": "prio",
+      "start": 10,
+      "end": 23,
+      "text": "high priority"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "send important email to Raj",
+   "expect": {
+    "title": "send important email to Raj",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "not urgent cleaning",
+   "expect": {
+    "title": "not urgent cleaning",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "call bank !",
+   "expect": {
+    "title": "call bank",
+    "prio": 1,
+    "spans": [
+     {
+      "kind": "prio",
+      "start": 10,
+      "end": 11,
+      "text": "!"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "call bank!",
+   "expect": {
+    "title": "call bank!",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "gym every day 7am",
+   "expect": {
+    "title": "gym",
+    "start": "2026-12-28T07:00",
+    "repeat": {
+     "every": "day",
+     "n": 1
+    },
+    "spans": [
+     {
+      "kind": "repeat",
+      "start": 4,
+      "end": 13,
+      "text": "every day"
+     },
+     {
+      "kind": "start",
+      "start": 14,
+      "end": 17,
+      "text": "7am"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "every morning meditate",
+   "expect": {
+    "title": "meditate",
+    "start": "2026-12-28T09:00",
+    "repeat": {
+     "every": "day",
+     "n": 1
+    },
+    "spans": [
+     {
+      "kind": "repeat",
+      "start": 0,
+      "end": 13,
+      "text": "every morning",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "every monday team sync at 10am",
+   "expect": {
+    "title": "team sync",
+    "start": "2026-12-28T10:00",
+    "repeat": {
+     "every": "week",
+     "n": 1,
+     "days": [ 1
+     ]
+    },
+    "spans": [
+     {
+      "kind": "repeat",
+      "start": 0,
+      "end": 12,
+      "text": "every monday"
+     },
+     {
+      "kind": "start",
+      "start": 23,
+      "end": 30,
+      "text": "at 10am"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "review every monday, wed and fri",
+   "expect": {
+    "title": "review",
+    "start": "2026-12-28",
+    "repeat": {
+     "every": "week",
+     "n": 1,
+     "days": [ 1, 3, 5
+     ]
+    },
+    "spans": [
+     {
+      "kind": "repeat",
+      "start": 7,
+      "end": 32,
+      "text": "every monday, wed and fri"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "standup on weekdays at 10am",
+   "expect": {
+    "title": "standup",
+    "start": "2026-12-28T10:00",
+    "repeat": {
+     "every": "weekday",
+     "n": 1
+    },
+    "spans": [
+     {
+      "kind": "repeat",
+      "start": 8,
+      "end": 19,
+      "text": "on weekdays"
+     },
+     {
+      "kind": "start",
+      "start": 20,
+      "end": 27,
+      "text": "at 10am"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "read daily news",
+   "expect": {
+    "title": "read daily news",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "water plants daily",
+   "expect": {
+    "title": "water plants",
+    "start": "2026-12-27",
+    "repeat": {
+     "every": "day",
+     "n": 1
+    },
+    "spans": [
+     {
+      "kind": "repeat",
+      "start": 13,
+      "end": 18,
+      "text": "daily"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "pay rent every month on 1",
+   "expect": {
+    "title": "pay rent",
+    "start": "2027-01-01",
+    "repeat": {
+     "every": "month",
+     "n": 1,
+     "day": 1
+    },
+    "spans": [
+     {
+      "kind": "repeat",
+      "start": 9,
+      "end": 25,
+      "text": "every month on 1"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "pay rent every month on the 31st",
+   "expect": {
+    "title": "pay rent",
+    "start": "2026-12-31",
+    "repeat": {
+     "every": "month",
+     "n": 1,
+     "day": 31
+    },
+    "spans": [
+     {
+      "kind": "repeat",
+      "start": 9,
+      "end": 32,
+      "text": "every month on the 31st"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "pay rent monthly",
+   "expect": {
+    "title": "pay rent",
+    "start": "2026-12-27",
+    "repeat": {
+     "every": "month",
+     "n": 1,
+     "day": 27
+    },
+    "spans": [
+     {
+      "kind": "repeat",
+      "start": 9,
+      "end": 16,
+      "text": "monthly"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "clean room every 2 weeks",
+   "expect": {
+    "title": "clean room",
+    "start": "2026-12-27",
+    "repeat": {
+     "every": "week",
+     "n": 2,
+     "days": [ 7
+     ]
+    },
+    "spans": [
+     {
+      "kind": "repeat",
+      "start": 11,
+      "end": 24,
+      "text": "every 2 weeks"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "drink water every 2 hours",
+   "expect": {
+    "title": "drink water every 2 hours",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "submit timesheet every friday by 6pm",
+   "expect": {
+    "title": "submit timesheet",
+    "deadline": "2027-01-01T18:00",
+    "repeat": {
+     "every": "week",
+     "n": 1,
+     "days": [ 5
+     ]
+    },
+    "spans": [
+     {
+      "kind": "repeat",
+      "start": 17,
+      "end": 29,
+      "text": "every friday"
+     },
+     {
+      "kind": "deadline",
+      "start": 30,
+      "end": 36,
+      "text": "by 6pm"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "buy shoes #shopping #sale",
+   "expect": {
+    "title": "buy shoes #sale",
+    "list": "shopping",
+    "spans": [
+     {
+      "kind": "list",
+      "start": 10,
+      "end": 19,
+      "text": "#shopping"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "fix issue #42",
+   "expect": {
+    "title": "fix issue #42",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "tomorrow 6pm",
+   "expect": {
+    "title": "tomorrow 6pm",
+    "start": "2026-12-28T18:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 12,
+      "text": "tomorrow 6pm"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "start essay tomorrow due friday 5pm",
+   "expect": {
+    "title": "start essay",
+    "start": "2026-12-28",
+    "deadline": "2027-01-01T17:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 12,
+      "end": 20,
+      "text": "tomorrow"
+     },
+     {
+      "kind": "deadline",
+      "start": 21,
+      "end": 35,
+      "text": "due friday 5pm"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "finish essay tomorrow by 6pm",
+   "expect": {
+    "title": "finish essay",
+    "deadline": "2026-12-28T18:00",
+    "spans": [
+     {
+      "kind": "deadline",
+      "start": 13,
+      "end": 21,
+      "text": "tomorrow"
+     },
+     {
+      "kind": "deadline",
+      "start": 22,
+      "end": 28,
+      "text": "by 6pm"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "kal gym",
+   "expect": {
+    "title": "gym",
+    "start": "2026-12-28",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 3,
+      "text": "kal"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "aaj shaam 6 baje chai",
+   "expect": {
+    "title": "chai",
+    "start": "2026-12-27T18:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 16,
+      "text": "aaj shaam 6 baje"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "kal subah 7 baje running",
+   "expect": {
+    "title": "running",
+    "start": "2026-12-28T07:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 16,
+      "text": "kal subah 7 baje"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "kal raat ko dawai lena",
+   "expect": {
+    "title": "dawai lena",
+    "start": "2026-12-28T20:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 11,
+      "text": "kal raat ko",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "parso exam",
+   "expect": {
+    "title": "exam",
+    "start": "2026-12-29",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 5,
+      "text": "parso"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "raat 10 baje dawai lena",
+   "expect": {
+    "title": "dawai lena",
+    "start": "2026-12-27T22:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 12,
+      "text": "raat 10 baje"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "raat 2 baje flight",
+   "expect": {
+    "title": "flight",
+    "start": "2026-12-28T02:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 11,
+      "text": "raat 2 baje"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "dopahar 1 baje lunch",
+   "expect": {
+    "title": "lunch",
+    "start": "2026-12-27T13:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 14,
+      "text": "dopahar 1 baje"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "Raj ko 6 baje call karna",
+   "expect": {
+    "title": "Raj ko call karna",
+    "start": "2026-12-27T18:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 7,
+      "end": 13,
+      "text": "6 baje",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "chhe baje call karna",
+   "expect": {
+    "title": "call karna",
+    "start": "2026-12-27T18:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 9,
+      "text": "chhe baje",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "6 baje tak report bhejna",
+   "expect": {
+    "title": "report bhejna",
+    "deadline": "2026-12-27T18:00",
+    "spans": [
+     {
+      "kind": "deadline",
+      "start": 0,
+      "end": 10,
+      "text": "6 baje tak",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "kal shaam 6 baje tak report bhejna",
+   "expect": {
+    "title": "report bhejna",
+    "deadline": "2026-12-28T18:00",
+    "spans": [
+     {
+      "kind": "deadline",
+      "start": 0,
+      "end": 20,
+      "text": "kal shaam 6 baje tak"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "kal tak form bharna",
+   "expect": {
+    "title": "form bharna",
+    "deadline": "2026-12-28",
+    "spans": [
+     {
+      "kind": "deadline",
+      "start": 0,
+      "end": 7,
+      "text": "kal tak"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "kal se pehle form bharna",
+   "expect": {
+    "title": "form bharna",
+    "deadline": "2026-12-28",
+    "spans": [
+     {
+      "kind": "deadline",
+      "start": 0,
+      "end": 12,
+      "text": "kal se pehle"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "somvar ko dentist",
+   "expect": {
+    "title": "dentist",
+    "start": "2026-12-28",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 9,
+      "text": "somvar ko"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "agle somvar dentist",
+   "expect": {
+    "title": "dentist",
+    "start": "2026-12-28",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 11,
+      "text": "agle somvar"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "saade 6 baje walk",
+   "expect": {
+    "title": "walk",
+    "start": "2026-12-27T18:30",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 12,
+      "text": "saade 6 baje",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "paune 7 baje walk",
+   "expect": {
+    "title": "walk",
+    "start": "2026-12-27T18:45",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 12,
+      "text": "paune 7 baje",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "dedh baje lunch",
+   "expect": {
+    "title": "lunch",
+    "start": "2026-12-27T13:30",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 9,
+      "text": "dedh baje",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "meeting 5 se 6 baje",
+   "expect": {
+    "title": "meeting",
+    "start": "2026-12-27T17:00",
+    "duration": 60,
+    "spans": [
+     {
+      "kind": "start",
+      "start": 8,
+      "end": 19,
+      "text": "5 se 6 baje",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "kal ki meeting",
+   "expect": {
+    "title": "meeting",
+    "start": "2026-12-28",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 6,
+      "text": "kal ki"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "3 din baad call",
+   "expect": {
+    "title": "call",
+    "start": "2026-12-30",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 10,
+      "text": "3 din baad"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "ek ghante baad call",
+   "expect": {
+    "title": "call",
+    "start": "2026-12-27T11:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 14,
+      "text": "ek ghante baad"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "aadha ghanta walk",
+   "expect": {
+    "title": "walk",
+    "duration": 30,
+    "spans": [
+     {
+      "kind": "duration",
+      "start": 0,
+      "end": 12,
+      "text": "aadha ghanta"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "pay fees 5 tarikh",
+   "expect": {
+    "title": "pay fees",
+    "start": "2027-01-05",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 17,
+      "text": "5 tarikh"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "bill bharna zaroori hai",
+   "expect": {
+    "title": "bill bharna",
+    "prio": 1,
+    "spans": [
+     {
+      "kind": "prio",
+      "start": 12,
+      "end": 23,
+      "text": "zaroori hai"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "roz subah 7 baje walk",
+   "expect": {
+    "title": "walk",
+    "start": "2026-12-28T07:00",
+    "repeat": {
+     "every": "day",
+     "n": 1
+    },
+    "spans": [
+     {
+      "kind": "repeat",
+      "start": 0,
+      "end": 3,
+      "text": "roz"
+     },
+     {
+      "kind": "start",
+      "start": 4,
+      "end": 16,
+      "text": "subah 7 baje"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "har somvar yoga",
+   "expect": {
+    "title": "yoga",
+    "start": "2026-12-28",
+    "repeat": {
+     "every": "week",
+     "n": 1,
+     "days": [ 1
+     ]
+    },
+    "spans": [
+     {
+      "kind": "repeat",
+      "start": 0,
+      "end": 10,
+      "text": "har somvar"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "har mahine 5 tarikh ko rent dena",
+   "expect": {
+    "title": "rent dena",
+    "start": "2027-01-05",
+    "repeat": {
+     "every": "month",
+     "n": 1,
+     "day": 5
+    },
+    "spans": [
+     {
+      "kind": "repeat",
+      "start": 0,
+      "end": 22,
+      "text": "har mahine 5 tarikh ko"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "कल शाम 6 बजे माँ को कॉल करना",
+   "expect": {
+    "title": "माँ को कॉल करना",
+    "start": "2026-12-28T18:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 12,
+      "text": "कल शाम 6 बजे"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "आज रात ८ बजे दवाई लेना",
+   "expect": {
+    "title": "दवाई लेना",
+    "start": "2026-12-27T20:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 12,
+      "text": "आज रात ८ बजे"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "परसों तक फॉर्म भरना",
+   "expect": {
+    "title": "फॉर्म भरना",
+    "deadline": "2026-12-29",
+    "spans": [
+     {
+      "kind": "deadline",
+      "start": 0,
+      "end": 8,
+      "text": "परसों तक"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "सोमवार को मीटिंग",
+   "expect": {
+    "title": "मीटिंग",
+    "start": "2026-12-28",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 9,
+      "text": "सोमवार को"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "साढ़े छह बजे चाय",
+   "expect": {
+    "title": "चाय",
+    "start": "2026-12-27T18:30",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 12,
+      "text": "साढ़े छह बजे",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "5 जनवरी को यात्रा",
+   "expect": {
+    "title": "यात्रा",
+    "start": "2027-01-05",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 10,
+      "text": "5 जनवरी को"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "आधा घंटा पढ़ना",
+   "expect": {
+    "title": "पढ़ना",
+    "duration": 30,
+    "spans": [
+     {
+      "kind": "duration",
+      "start": 0,
+      "end": 8,
+      "text": "आधा घंटा"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "हर दिन सुबह 7 बजे योग",
+   "expect": {
+    "title": "योग",
+    "start": "2026-12-28T07:00",
+    "repeat": {
+     "every": "day",
+     "n": 1
+    },
+    "spans": [
+     {
+      "kind": "repeat",
+      "start": 0,
+      "end": 6,
+      "text": "हर दिन"
+     },
+     {
+      "kind": "start",
+      "start": 7,
+      "end": 17,
+      "text": "सुबह 7 बजे"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "रोज़ दवाई लेना",
+   "expect": {
+    "title": "दवाई लेना",
+    "start": "2026-12-27",
+    "repeat": {
+     "every": "day",
+     "n": 1
+    },
+    "spans": [
+     {
+      "kind": "repeat",
+      "start": 0,
+      "end": 4,
+      "text": "रोज़"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "ज़रूरी बिल भरना",
+   "expect": {
+    "title": "बिल भरना",
+    "prio": 1,
+    "spans": [
+     {
+      "kind": "prio",
+      "start": 0,
+      "end": 6,
+      "text": "ज़रूरी"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "🎂 cake tomorrow 5pm #घर",
+   "expect": {
+    "title": "🎂 cake",
+    "start": "2026-12-28T17:00",
+    "list": "घर",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 8,
+      "end": 20,
+      "text": "tomorrow 5pm"
+     },
+     {
+      "kind": "list",
+      "start": 21,
+      "end": 24,
+      "text": "#घर"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "istNight",
+   "text": "call mum at 8",
+   "expect": {
+    "title": "call mum",
+    "start": "2026-12-28T08:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 13,
+      "text": "at 8",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "istNight",
+   "text": "call mum today at 6",
+   "expect": {
+    "title": "call mum",
+    "start": "2026-12-27T18:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 19,
+      "text": "today at 6",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "istNight",
+   "text": "call mum tonight",
+   "expect": {
+    "title": "call mum",
+    "start": "2026-12-27",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 16,
+      "text": "tonight"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "istNight",
+   "text": "read in the evening",
+   "expect": {
+    "title": "read",
+    "start": "2026-12-27",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 5,
+      "end": 19,
+      "text": "in the evening"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "istNight",
+   "text": "call mum 10pm",
+   "expect": {
+    "title": "call mum",
+    "start": "2026-12-27T22:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 13,
+      "text": "10pm"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "istNight",
+   "text": "take medicine every day at 9pm",
+   "expect": {
+    "title": "take medicine",
+    "start": "2026-12-28T21:00",
+    "repeat": {
+     "every": "day",
+     "n": 1
+    },
+    "spans": [
+     {
+      "kind": "repeat",
+      "start": 14,
+      "end": 23,
+      "text": "every day"
+     },
+     {
+      "kind": "start",
+      "start": 24,
+      "end": 30,
+      "text": "at 9pm"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "istNight",
+   "text": "raat 12 baje call",
+   "expect": {
+    "title": "call",
+    "start": "2026-12-27T23:59",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 12,
+      "text": "raat 12 baje"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "istNight",
+   "text": "kal 6 baje gym",
+   "expect": {
+    "title": "gym",
+    "start": "2026-12-28T18:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 10,
+      "text": "kal 6 baje",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "istLate",
+   "text": "gym today",
+   "expect": {
+    "title": "gym",
+    "start": "2027-01-01",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 4,
+      "end": 9,
+      "text": "today"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "istLate",
+   "text": "pay bill 31 dec",
+   "expect": {
+    "title": "pay bill",
+    "start": "2027-12-31",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 15,
+      "text": "31 dec"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "istLate",
+   "text": "call mum at 7",
+   "expect": {
+    "title": "call mum",
+    "start": "2027-01-01T07:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 13,
+      "text": "at 7",
+      "guess": true
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "istLate",
+   "text": "kal gym",
+   "expect": {
+    "title": "gym",
+    "start": "2027-01-02",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 0,
+      "end": 3,
+      "text": "kal"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "nySpring",
+   "text": "check laundry in 1 hour",
+   "expect": {
+    "title": "check laundry",
+    "start": "2026-03-08T03:30",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 14,
+      "end": 23,
+      "text": "in 1 hour"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "nySpring",
+   "text": "call Sam in 2 hours",
+   "expect": {
+    "title": "call Sam",
+    "start": "2026-03-08T04:30",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 19,
+      "text": "in 2 hours"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "nySpring",
+   "text": "call Sam at 2:30am",
+   "expect": {
+    "title": "call Sam",
+    "start": "2026-03-08T02:30",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 18,
+      "text": "at 2:30am"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "nySpring",
+   "text": "call Sam tomorrow 2:30am",
+   "expect": {
+    "title": "call Sam",
+    "start": "2026-03-09T02:30",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 24,
+      "text": "tomorrow 2:30am"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "nySpring",
+   "text": "dentist in 3 days",
+   "expect": {
+    "title": "dentist",
+    "start": "2026-03-11",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 8,
+      "end": 17,
+      "text": "in 3 days"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "nyAutumn",
+   "text": "check laundry in 30 min",
+   "expect": {
+    "title": "check laundry",
+    "start": "2026-11-01T01:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 14,
+      "end": 23,
+      "text": "in 30 min"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "nyAutumn",
+   "text": "check laundry in 1 hour",
+   "expect": {
+    "title": "check laundry",
+    "start": "2026-11-01T01:30",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 14,
+      "end": 23,
+      "text": "in 1 hour"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "nyAutumn",
+   "text": "call Sam at 1:45am",
+   "expect": {
+    "title": "call Sam",
+    "start": "2026-11-01T01:45",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 9,
+      "end": 18,
+      "text": "at 1:45am"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "nyAutumn",
+   "text": "pay rent every month on 1",
+   "expect": {
+    "title": "pay rent",
+    "start": "2026-11-01",
+    "repeat": {
+     "every": "month",
+     "n": 1,
+     "day": 1
+    },
+    "spans": [
+     {
+      "kind": "repeat",
+      "start": 9,
+      "end": 25,
+      "text": "every month on 1"
+     }
+    ]
+   }
+  }
+ ],
+ "ignore": [
+  {
+   "ctx": "ist",
+   "text": "submit report tomorrow 6pm high",
+   "ignore": [
+    [ 14, 26
+    ]
+   ],
+   "expect": {
+    "title": "submit report tomorrow 6pm",
+    "prio": 1,
+    "spans": [
+     {
+      "kind": "prio",
+      "start": 27,
+      "end": 31,
+      "text": "high"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "submit report tomorrow 6pm high",
+   "ignore": [
+    [ 27, 31
+    ]
+   ],
+   "expect": {
+    "title": "submit report high",
+    "start": "2026-12-28T18:00",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 14,
+      "end": 26,
+      "text": "tomorrow 6pm"
+     }
+    ]
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "call mum at 6 tomorrow",
+   "ignore": [
+    [ 9, 22
+    ]
+   ],
+   "expect": {
+    "title": "call mum at 6 tomorrow",
+    "spans": []
+   }
+  },
+  {
+   "ctx": "ist",
+   "text": "buy shoes #sale friday",
+   "ignore": [
+    [ 10, 15
+    ]
+   ],
+   "expect": {
+    "title": "buy shoes #sale",
+    "start": "2027-01-01",
+    "spans": [
+     {
+      "kind": "start",
+      "start": 16,
+      "end": 22,
+      "text": "friday"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widgets and the system splash. The app itself reads the same tokens from ui/Theme.kt. -->
+<resources>
+    <color name="background">#F6F5F0</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="ink">#17211C</color>
+    <color name="muted">#4F5E56</color>
+    <color name="line">#DDE3DE</color>
+    <color name="accent">#1A6650</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="attention">#A03F0E</color>
+    <!-- One even tint. 86% is the least that keeps every text colour at 4.5:1 over a black wallpaper. -->
+    <color name="glass">#DBFFFFFF</color>
+    <color name="hairline">#99FFFFFF</color>
+    <color name="icon_background">#1A6650</color>
+</resources>

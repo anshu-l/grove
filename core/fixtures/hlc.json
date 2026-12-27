@@ -1,0 +1,55 @@
+{
+ "tick": [
+  {
+   "why": "first write",
+   "last": null,
+   "now": 1766800000000,
+   "device": "a1b2c3d4",
+   "expect": "1766800000000-0000-a1b2c3d4"
+  },
+  {
+   "why": "clock moved on",
+   "last": "1766800000000-0007-a1b2c3d4",
+   "now": 1766800000001,
+   "device": "a1b2c3d4",
+   "expect": "1766800000001-0000-a1b2c3d4"
+  },
+  {
+   "why": "same millisecond",
+   "last": "1766800000000-0009-a1b2c3d4",
+   "now": 1766800000000,
+   "device": "a1b2c3d4",
+   "expect": "1766800000000-000a-a1b2c3d4"
+  },
+  {
+   "why": "our clock is behind a stamp from the other device",
+   "last": "1766800500000-0002-ffffffff",
+   "now": 1766800000000,
+   "device": "a1b2c3d4",
+   "expect": "1766800500000-0003-a1b2c3d4"
+  },
+  {
+   "why": "counter full",
+   "last": "1766800000000-ffff-a1b2c3d4",
+   "now": 1766800000000,
+   "device": "a1b2c3d4",
+   "expect": "1766800000001-0000-a1b2c3d4"
+  },
+  {
+   "why": "copied field stamp",
+   "last": "0000000000000-0000-00000000",
+   "now": 5,
+   "device": "a1b2c3d4",
+   "expect": "0000000000005-0000-a1b2c3d4"
+  }
+ ],
+ "ascending": [
+  "",
+  "0000000000000-0000-00000000",
+  "1766800000000-0000-a1b2c3d4",
+  "1766800000000-0000-b1b2c3d4",
+  "1766800000000-0001-00000000",
+  "1766800000000-000a-00000000",
+  "1766800000001-0000-00000000"
+ ]
+}

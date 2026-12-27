@@ -1,0 +1,10 @@
+{
+  "name": "grove-core",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "fixtures": "node tools/make-fixtures.mjs"
+  }
+}

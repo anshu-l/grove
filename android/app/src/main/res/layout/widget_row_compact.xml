@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="true"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="1.5dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="1.5dp">
+
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/ink"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/time"
+        style="@style/WidgetTime"
+        android:textColor="@color/muted" />
+
+    <TextView
+        android:id="@+id/time_late"
+        style="@style/WidgetTime"
+        android:textColor="@color/attention"
+        android:visibility="gone" />
+</LinearLayout>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="48dp"
+    android:orientation="horizontal"
+    android:paddingStart="4dp"
+    android:paddingEnd="16dp">
+
+    <ImageView
+        android:id="@+id/tick"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:padding="13dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_circle"
+        android:tint="@color/accent" />
+
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:maxLines="1"
+        android:minHeight="48dp"
+        android:textColor="@color/ink"
+        android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/time"
+        style="@style/WidgetTime"
+        android:textColor="@color/muted" />
+
+    <TextView
+        android:id="@+id/time_late"
+        style="@style/WidgetTime"
+        android:textColor="@color/attention"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/undo"
+        style="@style/WidgetTime"
+        android:gravity="center_vertical|end"
+        android:minWidth="48dp"
+        android:minHeight="48dp"
+        android:text="@string/undo"
+        android:textColor="@color/accent"
+        android:visibility="gone" />
+</LinearLayout>

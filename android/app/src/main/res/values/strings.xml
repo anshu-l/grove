@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Grove</string>
+    <string name="shortcut_speak">Speak tasks</string>
+    <string name="widget_compact">Deadlines, compact</string>
+    <string name="widget_compact_about">The next five deadlines at a glance.</string>
+    <string name="widget_large">Deadlines, large</string>
+    <string name="widget_large_about">The next seven deadlines. Tick them off right here.</string>
+    <string name="widget_heading">Deadlines</string>
+    <string name="widget_empty">Nothing due</string>
+    <string name="widget_speak">Speak new tasks</string>
+    <string name="undo">Undo</string>
+    <string name="offline">Not synced</string>
+    <string name="channel_reminders">Reminders</string>
+    <string name="channel_sync">Instant updates</string>
+    <string name="instant_title">In step with your Mac</string>
+    <string name="instant_text">Changes made there show here at once.</string>
+    <string name="channel_timer">Timer</string>
+</resources>

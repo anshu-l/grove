@@ -1,0 +1,61 @@
+# Grove for Android
+
+One personal task list: the next deadlines on the home screen, new tasks by voice or one typed line, and direct sync with a Mac on the same Wi-Fi. Kotlin, Jetpack Compose, plain SQLite. Android 8 and later.
+
+- `core/`: the rules, without Android: records, clock, merge, repeats, what Today shows, understanding text, encryption and the sync exchange. Judged by the shared fixtures in `../core/fixtures`.
+- `app/`: storage, screens, widgets, reminders, speech, finding the Mac.
+
+## Build
+
+Needs JDK 17 and an Android SDK with `platforms;android-37.1` and `build-tools;36.0.0`. Put the SDK's place in `local.properties` (`sdk.dir=...`) or in `ANDROID_HOME`.
+
+    ./gradlew :core:test                 # rules, all shared fixtures, and real HTTP against ../core/dev-mac.mjs (needs node)
+    ./gradlew :app:testDebugUnitTest     # storage and widgets, and a picture of every screen into shots/
+    ./gradlew :app:assembleDebug         # app/build/outputs/apk/debug
+    crosstest/run.sh <empty folder> [Grove.app]   # this app's sync against the real Mac app, on a Mac with Swift
+
+`dist/Grove.apk` is signed with the debug key of the Mac that built it, which is fine for trying it out: allow "install unknown apps" for the app you open it with. An update only installs over a build with the same key.
+
+### Before sharing it widely
+
+Make your own release key once, keep it and its password safe and out of this folder, and sign every release with it. Whoever loses the key can never update the app again.
+
+    keytool -genkeypair -v -keystore ~/grove-release.jks -alias grove -keyalg RSA -keysize 4096 -validity 10000
+    ./gradlew :app:assembleRelease
+    $ANDROID_HOME/build-tools/36.0.0/apksigner sign --ks ~/grove-release.jks --out Grove.apk app/build/outputs/apk/release/app-release-unsigned.apk
+
+## When storage goes wrong
+
+A row that cannot be read is skipped and left in the file. A damaged database is renamed to `grove.db-damaged-<time>` and Today says so; pairing again or importing an export brings the tasks back. A file from a newer version of Grove is not opened or changed.
+
+## Permissions
+
+| Permission | Why | When it is asked |
+|---|---|---|
+| `INTERNET` | The connection to your Mac. The app refuses every address outside the local network. | Not asked by Android |
+| `ACCESS_NETWORK_STATE` | Notice that the phone joined a Wi-Fi | Not asked |
+| `ACCESS_LOCAL_NETWORK` | Android 17 and later: reach another device on the Wi-Fi | When pairing |
+| `CHANGE_WIFI_MULTICAST_STATE` | Hear the Mac's Bonjour announcement while the app is closed. Held for a few seconds per search. | Not asked |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE` | "Instant updates" | Not asked; a switch in Sync |
+| `POST_NOTIFICATIONS` | Reminders | With the first task that has a reminder, or when pairing |
+| `SCHEDULE_EXACT_ALARM` | Reminders on the minute. Without it they can be a few minutes late. | A link in Settings, Reminders |
+| `RECEIVE_BOOT_COMPLETED` | Set reminders and sync again after a restart | Not asked |
+| `RECORD_AUDIO` | Speak tasks | On the first use |
+| `CAMERA` | Scan the pairing code. Pasting it works too. | On the first use |
+
+WorkManager adds `WAKE_LOCK`. There are no Google Play services, analytics or crash reports, and nothing is included in cloud backups.
+
+## When it syncs
+
+At once: when you change something, open the app, or join a Wi-Fi, and when the Mac appears on it. A look every 15 minutes covers the rest. "Instant updates" (on by default, in Sync) keeps one call to the Mac open, so a change made there shows in the widget within a second or so. Android shows a small silent notification for it, and offers no other way to hear from a device on the local network while an app is closed.
+
+Limits worth knowing:
+
+- **Samsung** puts apps to sleep that you have not opened for a few days, and then neither sync nor reminders run. Add Grove to Settings, Battery, Background usage limits, "Never sleeping apps". The Sync screen links there. Other brands have similar settings under other names.
+- Some college, office and cafe networks do not let devices see each other. A phone hotspot that the Mac joins works.
+- After a "Force stop" in Android's settings, nothing runs until you open Grove once.
+- On a network you share with strangers, they can see that a Grove is there, but not read anything.
+
+## Text on the glass
+
+A widget cannot blur what is behind it on Android, so the surface is one even tint, just dense enough to keep every text at 4.5:1 on any wallpaper. Settings has a solid version.

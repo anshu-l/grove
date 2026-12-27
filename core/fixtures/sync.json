@@ -1,0 +1,3481 @@
+{
+ "scripts": [
+  {
+   "why": "first pairing with tasks on both sides",
+   "steps": [
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "From the Mac"
+     },
+     "t": "1766800000001-0000-aaaaaaaa"
+    },
+    {
+     "do": "write",
+     "on": "phone",
+     "id": "b",
+     "changes": {
+      "title": "From the phone"
+     },
+     "t": "1766800000002-0000-bbbbbbbb"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "",
+      "records": [
+       {
+        "id": "b",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "From the phone",
+          "t": "1766800000002-0000-bbbbbbbb",
+          "b": ""
+         }
+        }
+       }
+      ]
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "From the Mac",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:2",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:2",
+      "records": []
+     },
+     "hold": true,
+     "reply": {
+      "records": [],
+      "cursor": "e1:2",
+      "more": false
+     },
+     "callAgain": false
+    }
+   ],
+   "must": {
+    "same": true,
+    "waiting": [],
+    "notes": {
+     "mac": {},
+     "phone": {}
+    },
+    "titles": {
+     "mac": {
+      "a": "From the Mac",
+      "b": "From the phone"
+     }
+    },
+    "replies": [ 1, 0
+    ],
+    "requests": [ 1, 0
+    ]
+   },
+   "end": {
+    "mac": {
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "From the Mac",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "b",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "From the phone",
+         "t": "1766800000002-0000-bbbbbbbb",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    },
+    "phone": {
+     "cursor": "e1:2",
+     "waiting": [],
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "From the Mac",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "b",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "From the phone",
+         "t": "1766800000002-0000-bbbbbbbb",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    }
+   }
+  },
+  {
+   "why": "both change things while apart, then meet: different fields both stay",
+   "steps": [
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Report",
+      "deadline": "2026-12-28T18:00"
+     },
+     "t": "1766800000001-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Report",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:1",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "DL report"
+     },
+     "t": "1766800000005-0000-aaaaaaaa"
+    },
+    {
+     "do": "write",
+     "on": "phone",
+     "id": "a",
+     "changes": {
+      "deadline": "2026-12-29"
+     },
+     "t": "1766800000006-0000-bbbbbbbb"
+    },
+    {
+     "do": "write",
+     "on": "phone",
+     "id": "c",
+     "changes": {
+      "title": "New"
+     },
+     "t": "1766800000007-0000-bbbbbbbb"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:1",
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Report",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         },
+         "deadline": {
+          "v": "2026-12-29",
+          "t": "1766800000006-0000-bbbbbbbb",
+          "b": "1766800000001-0000-aaaaaaaa"
+         }
+        }
+       },
+       {
+        "id": "c",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "New",
+          "t": "1766800000007-0000-bbbbbbbb",
+          "b": ""
+         }
+        }
+       }
+      ]
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "DL report",
+          "t": "1766800000005-0000-aaaaaaaa",
+          "b": "1766800000001-0000-aaaaaaaa"
+         },
+         "deadline": {
+          "v": "2026-12-29",
+          "t": "1766800000006-0000-bbbbbbbb",
+          "b": "1766800000001-0000-aaaaaaaa"
+         }
+        }
+       }
+      ],
+      "cursor": "e1:4",
+      "more": false
+     },
+     "callAgain": false
+    }
+   ],
+   "must": {
+    "same": true,
+    "waiting": [],
+    "notes": {
+     "mac": {},
+     "phone": {}
+    },
+    "titles": {
+     "phone": {
+      "a": "DL report",
+      "c": "New"
+     }
+    }
+   },
+   "end": {
+    "mac": {
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "DL report",
+         "t": "1766800000005-0000-aaaaaaaa",
+         "b": "1766800000001-0000-aaaaaaaa"
+        },
+        "deadline": {
+         "v": "2026-12-29",
+         "t": "1766800000006-0000-bbbbbbbb",
+         "b": "1766800000001-0000-aaaaaaaa"
+        }
+       }
+      },
+      {
+       "id": "c",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "New",
+         "t": "1766800000007-0000-bbbbbbbb",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    },
+    "phone": {
+     "cursor": "e1:4",
+     "waiting": [],
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "DL report",
+         "t": "1766800000005-0000-aaaaaaaa",
+         "b": "1766800000001-0000-aaaaaaaa"
+        },
+        "deadline": {
+         "v": "2026-12-29",
+         "t": "1766800000006-0000-bbbbbbbb",
+         "b": "1766800000001-0000-aaaaaaaa"
+        }
+       }
+      },
+      {
+       "id": "c",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "New",
+         "t": "1766800000007-0000-bbbbbbbb",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    }
+   }
+  },
+  {
+   "why": "both rename while apart, the phone was later: the Mac keeps a note of its own title",
+   "steps": [
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Report",
+      "deadline": "2026-12-28T18:00"
+     },
+     "t": "1766800000001-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Report",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:1",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Mac title"
+     },
+     "t": "1766800000005-0000-aaaaaaaa"
+    },
+    {
+     "do": "write",
+     "on": "phone",
+     "id": "a",
+     "changes": {
+      "title": "Phone title"
+     },
+     "t": "1766800000006-0000-bbbbbbbb"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:1",
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Phone title",
+          "t": "1766800000006-0000-bbbbbbbb",
+          "b": "1766800000001-0000-aaaaaaaa"
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ]
+     },
+     "hold": false,
+     "reply": {
+      "records": [],
+      "cursor": "e1:3",
+      "more": false
+     },
+     "callAgain": false
+    }
+   ],
+   "must": {
+    "same": true,
+    "notes": {
+     "mac": {
+      "a": {
+       "title": {
+        "v": "Mac title",
+        "t": "1766800000005-0000-aaaaaaaa"
+       }
+      }
+     },
+     "phone": {}
+    },
+    "titles": {
+     "phone": {
+      "a": "Phone title"
+     }
+    }
+   },
+   "end": {
+    "mac": {
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Phone title",
+         "t": "1766800000006-0000-bbbbbbbb",
+         "b": "1766800000001-0000-aaaaaaaa"
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {
+      "a": {
+       "title": {
+        "v": "Mac title",
+        "t": "1766800000005-0000-aaaaaaaa"
+       }
+      }
+     }
+    },
+    "phone": {
+     "cursor": "e1:3",
+     "waiting": [],
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Phone title",
+         "t": "1766800000006-0000-bbbbbbbb",
+         "b": "1766800000001-0000-aaaaaaaa"
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    }
+   }
+  },
+  {
+   "why": "both rename while apart, the Mac was later: both see the phone's title in the note",
+   "steps": [
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Report",
+      "deadline": "2026-12-28T18:00"
+     },
+     "t": "1766800000001-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Report",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:1",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "write",
+     "on": "phone",
+     "id": "a",
+     "changes": {
+      "title": "Phone title"
+     },
+     "t": "1766800000005-0000-bbbbbbbb"
+    },
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Mac title"
+     },
+     "t": "1766800000006-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:1",
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Phone title",
+          "t": "1766800000005-0000-bbbbbbbb",
+          "b": "1766800000001-0000-aaaaaaaa"
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ]
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Mac title",
+          "t": "1766800000006-0000-aaaaaaaa",
+          "b": "1766800000001-0000-aaaaaaaa"
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:2",
+      "more": false
+     },
+     "callAgain": false
+    }
+   ],
+   "must": {
+    "same": true,
+    "notes": {
+     "mac": {
+      "a": {
+       "title": {
+        "v": "Phone title",
+        "t": "1766800000005-0000-bbbbbbbb"
+       }
+      }
+     },
+     "phone": {
+      "a": {
+       "title": {
+        "v": "Phone title",
+        "t": "1766800000005-0000-bbbbbbbb"
+       }
+      }
+     }
+    },
+    "titles": {
+     "phone": {
+      "a": "Mac title"
+     }
+    }
+   },
+   "end": {
+    "mac": {
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Mac title",
+         "t": "1766800000006-0000-aaaaaaaa",
+         "b": "1766800000001-0000-aaaaaaaa"
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {
+      "a": {
+       "title": {
+        "v": "Phone title",
+        "t": "1766800000005-0000-bbbbbbbb"
+       }
+      }
+     }
+    },
+    "phone": {
+     "cursor": "e1:2",
+     "waiting": [],
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Mac title",
+         "t": "1766800000006-0000-aaaaaaaa",
+         "b": "1766800000001-0000-aaaaaaaa"
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {
+      "a": {
+       "title": {
+        "v": "Phone title",
+        "t": "1766800000005-0000-bbbbbbbb"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "why": "several renames on one side only: no note",
+   "steps": [
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Report",
+      "deadline": "2026-12-28T18:00"
+     },
+     "t": "1766800000001-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Report",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:1",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Two"
+     },
+     "t": "1766800000005-0000-aaaaaaaa"
+    },
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Three"
+     },
+     "t": "1766800000006-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:1",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Three",
+          "t": "1766800000006-0000-aaaaaaaa",
+          "b": "1766800000001-0000-aaaaaaaa"
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:3",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Four"
+     },
+     "t": "1766800000007-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "lost": "reply",
+     "request": {
+      "since": "e1:3",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Four",
+          "t": "1766800000007-0000-aaaaaaaa",
+          "b": "1766800000006-0000-aaaaaaaa"
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:4",
+      "more": false
+     }
+    },
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Five"
+     },
+     "t": "1766800000008-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:3",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Five",
+          "t": "1766800000008-0000-aaaaaaaa",
+          "b": "1766800000007-0000-aaaaaaaa"
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:5",
+      "more": false
+     },
+     "callAgain": false
+    }
+   ],
+   "must": {
+    "same": true,
+    "notes": {
+     "mac": {},
+     "phone": {}
+    },
+    "titles": {
+     "phone": {
+      "a": "Five"
+     }
+    }
+   },
+   "end": {
+    "mac": {
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Five",
+         "t": "1766800000008-0000-aaaaaaaa",
+         "b": "1766800000007-0000-aaaaaaaa"
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    },
+    "phone": {
+     "cursor": "e1:5",
+     "waiting": [],
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Five",
+         "t": "1766800000008-0000-aaaaaaaa",
+         "b": "1766800000007-0000-aaaaaaaa"
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    }
+   }
+  },
+  {
+   "why": "no echo: what the phone sent does not come back, now or on the next call",
+   "steps": [
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Report",
+      "deadline": "2026-12-28T18:00"
+     },
+     "t": "1766800000001-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Report",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:1",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "write",
+     "on": "phone",
+     "id": "b",
+     "changes": {
+      "title": "Mine"
+     },
+     "t": "1766800000005-0000-bbbbbbbb"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:1",
+      "records": [
+       {
+        "id": "b",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Mine",
+          "t": "1766800000005-0000-bbbbbbbb",
+          "b": ""
+         }
+        }
+       }
+      ]
+     },
+     "hold": false,
+     "reply": {
+      "records": [],
+      "cursor": "e1:2",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:2",
+      "records": []
+     },
+     "hold": true,
+     "reply": {
+      "records": [],
+      "cursor": "e1:2",
+      "more": false
+     },
+     "callAgain": false
+    }
+   ],
+   "must": {
+    "same": true,
+    "replies": [ 1, 0, 0
+    ],
+    "requests": [ 0, 1, 0
+    ]
+   },
+   "end": {
+    "mac": {
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Report",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "b",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Mine",
+         "t": "1766800000005-0000-bbbbbbbb",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    },
+    "phone": {
+     "cursor": "e1:2",
+     "waiting": [],
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Report",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "b",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Mine",
+         "t": "1766800000005-0000-bbbbbbbb",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    }
+   }
+  },
+  {
+   "why": "request lost: sent again",
+   "steps": [
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Report",
+      "deadline": "2026-12-28T18:00"
+     },
+     "t": "1766800000001-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Report",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:1",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "write",
+     "on": "phone",
+     "id": "b",
+     "changes": {
+      "title": "Mine"
+     },
+     "t": "1766800000005-0000-bbbbbbbb"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "lost": "request",
+     "request": {
+      "since": "e1:1",
+      "records": [
+       {
+        "id": "b",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Mine",
+          "t": "1766800000005-0000-bbbbbbbb",
+          "b": ""
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:1",
+      "records": [
+       {
+        "id": "b",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Mine",
+          "t": "1766800000005-0000-bbbbbbbb",
+          "b": ""
+         }
+        }
+       }
+      ]
+     },
+     "hold": false,
+     "reply": {
+      "records": [],
+      "cursor": "e1:2",
+      "more": false
+     },
+     "callAgain": false
+    }
+   ],
+   "must": {
+    "same": true,
+    "waiting": []
+   },
+   "end": {
+    "mac": {
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Report",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "b",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Mine",
+         "t": "1766800000005-0000-bbbbbbbb",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    },
+    "phone": {
+     "cursor": "e1:2",
+     "waiting": [],
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Report",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "b",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Mine",
+         "t": "1766800000005-0000-bbbbbbbb",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    }
+   }
+  },
+  {
+   "why": "reply lost: sent again, stored once",
+   "steps": [
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Report",
+      "deadline": "2026-12-28T18:00"
+     },
+     "t": "1766800000001-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Report",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:1",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "c",
+     "changes": {
+      "title": "Theirs"
+     },
+     "t": "1766800000004-0000-aaaaaaaa"
+    },
+    {
+     "do": "write",
+     "on": "phone",
+     "id": "b",
+     "changes": {
+      "title": "Mine"
+     },
+     "t": "1766800000005-0000-bbbbbbbb"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "lost": "reply",
+     "request": {
+      "since": "e1:1",
+      "records": [
+       {
+        "id": "b",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Mine",
+          "t": "1766800000005-0000-bbbbbbbb",
+          "b": ""
+         }
+        }
+       }
+      ]
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "c",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Theirs",
+          "t": "1766800000004-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:3",
+      "more": false
+     }
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:1",
+      "records": [
+       {
+        "id": "b",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Mine",
+          "t": "1766800000005-0000-bbbbbbbb",
+          "b": ""
+         }
+        }
+       }
+      ]
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "c",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Theirs",
+          "t": "1766800000004-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:3",
+      "more": false
+     },
+     "callAgain": false
+    }
+   ],
+   "must": {
+    "same": true,
+    "waiting": [],
+    "notes": {
+     "mac": {},
+     "phone": {}
+    },
+    "replies": [ 1, 1, 1
+    ]
+   },
+   "end": {
+    "mac": {
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Report",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "b",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Mine",
+         "t": "1766800000005-0000-bbbbbbbb",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "c",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Theirs",
+         "t": "1766800000004-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    },
+    "phone": {
+     "cursor": "e1:3",
+     "waiting": [],
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Report",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "b",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Mine",
+         "t": "1766800000005-0000-bbbbbbbb",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "c",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Theirs",
+         "t": "1766800000004-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    }
+   }
+  },
+  {
+   "why": "reply lost, then the phone edits again: no note anywhere",
+   "steps": [
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Report",
+      "deadline": "2026-12-28T18:00"
+     },
+     "t": "1766800000001-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Report",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:1",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "write",
+     "on": "phone",
+     "id": "a",
+     "changes": {
+      "title": "One"
+     },
+     "t": "1766800000005-0000-bbbbbbbb"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "lost": "reply",
+     "request": {
+      "since": "e1:1",
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "One",
+          "t": "1766800000005-0000-bbbbbbbb",
+          "b": "1766800000001-0000-aaaaaaaa"
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ]
+     },
+     "hold": false,
+     "reply": {
+      "records": [],
+      "cursor": "e1:2",
+      "more": false
+     }
+    },
+    {
+     "do": "write",
+     "on": "phone",
+     "id": "a",
+     "changes": {
+      "title": "Two"
+     },
+     "t": "1766800000006-0000-bbbbbbbb"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:1",
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Two",
+          "t": "1766800000006-0000-bbbbbbbb",
+          "b": "1766800000001-0000-aaaaaaaa"
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ]
+     },
+     "hold": false,
+     "reply": {
+      "records": [],
+      "cursor": "e1:3",
+      "more": false
+     },
+     "callAgain": false
+    }
+   ],
+   "must": {
+    "same": true,
+    "waiting": [],
+    "notes": {
+     "mac": {},
+     "phone": {}
+    },
+    "titles": {
+     "mac": {
+      "a": "Two"
+     }
+    }
+   },
+   "end": {
+    "mac": {
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Two",
+         "t": "1766800000006-0000-bbbbbbbb",
+         "b": "1766800000001-0000-aaaaaaaa"
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    },
+    "phone": {
+     "cursor": "e1:3",
+     "waiting": [],
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Two",
+         "t": "1766800000006-0000-bbbbbbbb",
+         "b": "1766800000001-0000-aaaaaaaa"
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    }
+   }
+  },
+  {
+   "why": "edited while the call was under way: still waiting, sent next time",
+   "steps": [
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Report",
+      "deadline": "2026-12-28T18:00"
+     },
+     "t": "1766800000001-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Report",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:1",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "write",
+     "on": "phone",
+     "id": "a",
+     "changes": {
+      "title": "One"
+     },
+     "t": "1766800000005-0000-bbbbbbbb"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "meanwhile": [
+      {
+       "do": "write",
+       "on": "phone",
+       "id": "a",
+       "changes": {
+        "title": "Two"
+       },
+       "t": "1766800000006-0000-bbbbbbbb"
+      }
+     ],
+     "request": {
+      "since": "e1:1",
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "One",
+          "t": "1766800000005-0000-bbbbbbbb",
+          "b": "1766800000001-0000-aaaaaaaa"
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ]
+     },
+     "hold": false,
+     "reply": {
+      "records": [],
+      "cursor": "e1:2",
+      "more": false
+     },
+     "callAgain": true
+    }
+   ],
+   "must": {
+    "waiting": [
+     "a"
+    ],
+    "notes": {
+     "mac": {},
+     "phone": {}
+    },
+    "titles": {
+     "mac": {
+      "a": "One"
+     },
+     "phone": {
+      "a": "Two"
+     }
+    }
+   },
+   "end": {
+    "mac": {
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "One",
+         "t": "1766800000005-0000-bbbbbbbb",
+         "b": "1766800000001-0000-aaaaaaaa"
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    },
+    "phone": {
+     "cursor": "e1:2",
+     "waiting": [
+      "a"
+     ],
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Two",
+         "t": "1766800000006-0000-bbbbbbbb",
+         "b": "1766800000001-0000-aaaaaaaa"
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    }
+   }
+  },
+  {
+   "why": "the same, one call later",
+   "steps": [
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Report",
+      "deadline": "2026-12-28T18:00"
+     },
+     "t": "1766800000001-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Report",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:1",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "write",
+     "on": "phone",
+     "id": "a",
+     "changes": {
+      "title": "One"
+     },
+     "t": "1766800000005-0000-bbbbbbbb"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "meanwhile": [
+      {
+       "do": "write",
+       "on": "phone",
+       "id": "a",
+       "changes": {
+        "title": "Two"
+       },
+       "t": "1766800000006-0000-bbbbbbbb"
+      }
+     ],
+     "request": {
+      "since": "e1:1",
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "One",
+          "t": "1766800000005-0000-bbbbbbbb",
+          "b": "1766800000001-0000-aaaaaaaa"
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ]
+     },
+     "hold": false,
+     "reply": {
+      "records": [],
+      "cursor": "e1:2",
+      "more": false
+     },
+     "callAgain": true
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:2",
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Two",
+          "t": "1766800000006-0000-bbbbbbbb",
+          "b": "1766800000001-0000-aaaaaaaa"
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ]
+     },
+     "hold": false,
+     "reply": {
+      "records": [],
+      "cursor": "e1:3",
+      "more": false
+     },
+     "callAgain": false
+    }
+   ],
+   "must": {
+    "same": true,
+    "waiting": [],
+    "notes": {
+     "mac": {},
+     "phone": {}
+    },
+    "titles": {
+     "mac": {
+      "a": "Two"
+     }
+    }
+   },
+   "end": {
+    "mac": {
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Two",
+         "t": "1766800000006-0000-bbbbbbbb",
+         "b": "1766800000001-0000-aaaaaaaa"
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    },
+    "phone": {
+     "cursor": "e1:3",
+     "waiting": [],
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Two",
+         "t": "1766800000006-0000-bbbbbbbb",
+         "b": "1766800000001-0000-aaaaaaaa"
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    }
+   }
+  },
+  {
+   "why": "deleted on the Mac, edited later on the phone: stays deleted",
+   "steps": [
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Report",
+      "deadline": "2026-12-28T18:00"
+     },
+     "t": "1766800000001-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Report",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:1",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "deleted": true
+     },
+     "t": "1766800000005-0000-aaaaaaaa"
+    },
+    {
+     "do": "write",
+     "on": "phone",
+     "id": "a",
+     "changes": {
+      "title": "Edited"
+     },
+     "t": "1766800000006-0000-bbbbbbbb"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:1",
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Edited",
+          "t": "1766800000006-0000-bbbbbbbb",
+          "b": "1766800000001-0000-aaaaaaaa"
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ]
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Edited",
+          "t": "1766800000006-0000-bbbbbbbb",
+          "b": "1766800000001-0000-aaaaaaaa"
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         },
+         "deleted": {
+          "v": true,
+          "t": "1766800000005-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:3",
+      "more": false
+     },
+     "callAgain": false
+    }
+   ],
+   "must": {
+    "same": true
+   },
+   "end": {
+    "mac": {
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Edited",
+         "t": "1766800000006-0000-bbbbbbbb",
+         "b": "1766800000001-0000-aaaaaaaa"
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        },
+        "deleted": {
+         "v": true,
+         "t": "1766800000005-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    },
+    "phone": {
+     "cursor": "e1:3",
+     "waiting": [],
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Edited",
+         "t": "1766800000006-0000-bbbbbbbb",
+         "b": "1766800000001-0000-aaaaaaaa"
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        },
+        "deleted": {
+         "v": true,
+         "t": "1766800000005-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    }
+   }
+  },
+  {
+   "why": "450 tasks from the Mac",
+   "steps": [
+    {
+     "do": "generate",
+     "on": "mac",
+     "count": 450,
+     "t": "1766800000001-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": {
+       "count": 200,
+       "first": "g-0001",
+       "last": "g-0200"
+      },
+      "cursor": "e1:200",
+      "more": true
+     },
+     "callAgain": true
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:200",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": {
+       "count": 200,
+       "first": "g-0201",
+       "last": "g-0400"
+      },
+      "cursor": "e1:400",
+      "more": true
+     },
+     "callAgain": true
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:400",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": {
+       "count": 50,
+       "first": "g-0401",
+       "last": "g-0450"
+      },
+      "cursor": "e1:450",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:450",
+      "records": []
+     },
+     "hold": true,
+     "reply": {
+      "records": [],
+      "cursor": "e1:450",
+      "more": false
+     },
+     "callAgain": false
+    }
+   ],
+   "must": {
+    "same": true,
+    "replies": [ 200, 200, 50, 0
+    ]
+   },
+   "end": {
+    "mac": {
+     "records": {
+      "count": 450,
+      "first": "g-0001",
+      "last": "g-0450"
+     },
+     "notes": {}
+    },
+    "phone": {
+     "cursor": "e1:450",
+     "waiting": [],
+     "records": {
+      "count": 450,
+      "first": "g-0001",
+      "last": "g-0450"
+     },
+     "notes": {}
+    }
+   }
+  },
+  {
+   "why": "450 tasks from the phone",
+   "steps": [
+    {
+     "do": "generate",
+     "on": "phone",
+     "count": 450,
+     "t": "1766800000001-0000-bbbbbbbb"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "",
+      "records": {
+       "count": 200,
+       "first": "g-0001",
+       "last": "g-0200"
+      }
+     },
+     "hold": false,
+     "reply": {
+      "records": [],
+      "cursor": "e1:200",
+      "more": false
+     },
+     "callAgain": true
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:200",
+      "records": {
+       "count": 200,
+       "first": "g-0201",
+       "last": "g-0400"
+      }
+     },
+     "hold": false,
+     "reply": {
+      "records": [],
+      "cursor": "e1:400",
+      "more": false
+     },
+     "callAgain": true
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:400",
+      "records": {
+       "count": 50,
+       "first": "g-0401",
+       "last": "g-0450"
+      }
+     },
+     "hold": false,
+     "reply": {
+      "records": [],
+      "cursor": "e1:450",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:450",
+      "records": []
+     },
+     "hold": true,
+     "reply": {
+      "records": [],
+      "cursor": "e1:450",
+      "more": false
+     },
+     "callAgain": false
+    }
+   ],
+   "must": {
+    "same": true,
+    "requests": [ 200, 200, 50, 0
+    ],
+    "replies": [ 0, 0, 0, 0
+    ]
+   },
+   "end": {
+    "mac": {
+     "records": {
+      "count": 450,
+      "first": "g-0001",
+      "last": "g-0450"
+     },
+     "notes": {}
+    },
+    "phone": {
+     "cursor": "e1:450",
+     "waiting": [],
+     "records": {
+      "count": 450,
+      "first": "g-0001",
+      "last": "g-0450"
+     },
+     "notes": {}
+    }
+   }
+  },
+  {
+   "why": "the Mac lost its store (new epoch): the phone gives everything back",
+   "steps": [
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Report",
+      "deadline": "2026-12-28T18:00"
+     },
+     "t": "1766800000001-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Report",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:1",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "write",
+     "on": "phone",
+     "id": "b",
+     "changes": {
+      "title": "Mine"
+     },
+     "t": "1766800000005-0000-bbbbbbbb"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:1",
+      "records": [
+       {
+        "id": "b",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Mine",
+          "t": "1766800000005-0000-bbbbbbbb",
+          "b": ""
+         }
+        }
+       }
+      ]
+     },
+     "hold": false,
+     "reply": {
+      "records": [],
+      "cursor": "e1:2",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "macLosesStore",
+     "epoch": "e2"
+    },
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "n",
+     "changes": {
+      "title": "New on the Mac"
+     },
+     "t": "1766800000008-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:2",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "n",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "New on the Mac",
+          "t": "1766800000008-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e2:1",
+      "more": false
+     },
+     "callAgain": true
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e2:1",
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Report",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       },
+       {
+        "id": "b",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Mine",
+          "t": "1766800000005-0000-bbbbbbbb",
+          "b": ""
+         }
+        }
+       }
+      ]
+     },
+     "hold": false,
+     "reply": {
+      "records": [],
+      "cursor": "e2:3",
+      "more": false
+     },
+     "callAgain": false
+    }
+   ],
+   "must": {
+    "same": true,
+    "waiting": [],
+    "notes": {
+     "mac": {},
+     "phone": {}
+    },
+    "titles": {
+     "mac": {
+      "a": "Report",
+      "b": "Mine",
+      "n": "New on the Mac"
+     }
+    }
+   },
+   "end": {
+    "mac": {
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Report",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "b",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Mine",
+         "t": "1766800000005-0000-bbbbbbbb",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "n",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "New on the Mac",
+         "t": "1766800000008-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    },
+    "phone": {
+     "cursor": "e2:3",
+     "waiting": [],
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Report",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "b",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Mine",
+         "t": "1766800000005-0000-bbbbbbbb",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "n",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "New on the Mac",
+         "t": "1766800000008-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    }
+   }
+  },
+  {
+   "why": "the Mac was restored from a backup and its counter is behind the phone: it takes a new epoch",
+   "steps": [
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Report",
+      "deadline": "2026-12-28T18:00"
+     },
+     "t": "1766800000001-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Report",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:1",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "macBackup"
+    },
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "c",
+     "changes": {
+      "title": "After the backup"
+     },
+     "t": "1766800000005-0000-aaaaaaaa"
+    },
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "d",
+     "changes": {
+      "title": "Also after"
+     },
+     "t": "1766800000006-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:1",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "c",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "After the backup",
+          "t": "1766800000005-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       },
+       {
+        "id": "d",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Also after",
+          "t": "1766800000006-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:3",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "macRestoresBackup",
+     "epoch": "e2"
+    },
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "e",
+     "changes": {
+      "title": "After the restore"
+     },
+     "t": "1766800000009-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:3",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Report",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       },
+       {
+        "id": "e",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "After the restore",
+          "t": "1766800000009-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e2:2",
+      "more": false
+     },
+     "callAgain": true
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e2:2",
+      "records": [
+       {
+        "id": "c",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "After the backup",
+          "t": "1766800000005-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       },
+       {
+        "id": "d",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Also after",
+          "t": "1766800000006-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ]
+     },
+     "hold": false,
+     "reply": {
+      "records": [],
+      "cursor": "e2:4",
+      "more": false
+     },
+     "callAgain": false
+    }
+   ],
+   "must": {
+    "same": true,
+    "waiting": [],
+    "titles": {
+     "mac": {
+      "a": "Report",
+      "c": "After the backup",
+      "d": "Also after",
+      "e": "After the restore"
+     }
+    }
+   },
+   "end": {
+    "mac": {
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Report",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "c",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "After the backup",
+         "t": "1766800000005-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "d",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Also after",
+         "t": "1766800000006-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "e",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "After the restore",
+         "t": "1766800000009-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    },
+    "phone": {
+     "cursor": "e2:4",
+     "waiting": [],
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Report",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "c",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "After the backup",
+         "t": "1766800000005-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "d",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "Also after",
+         "t": "1766800000006-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      },
+      {
+       "id": "e",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "After the restore",
+         "t": "1766800000009-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    }
+   }
+  },
+  {
+   "why": "two phones on one Mac",
+   "steps": [
+    {
+     "do": "write",
+     "on": "mac",
+     "id": "a",
+     "changes": {
+      "title": "Report",
+      "deadline": "2026-12-28T18:00"
+     },
+     "t": "1766800000001-0000-aaaaaaaa"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Report",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:1",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "call",
+     "phone": "phone2",
+     "request": {
+      "since": "",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "Report",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:1",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "write",
+     "on": "phone",
+     "id": "a",
+     "changes": {
+      "title": "By phone 1"
+     },
+     "t": "1766800000005-0000-bbbbbbbb"
+    },
+    {
+     "do": "write",
+     "on": "phone2",
+     "id": "a",
+     "changes": {
+      "title": "By phone 2"
+     },
+     "t": "1766800000006-0000-cccccccc"
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:1",
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "By phone 1",
+          "t": "1766800000005-0000-bbbbbbbb",
+          "b": "1766800000001-0000-aaaaaaaa"
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ]
+     },
+     "hold": false,
+     "reply": {
+      "records": [],
+      "cursor": "e1:2",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "call",
+     "phone": "phone2",
+     "request": {
+      "since": "e1:1",
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "By phone 2",
+          "t": "1766800000006-0000-cccccccc",
+          "b": "1766800000001-0000-aaaaaaaa"
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ]
+     },
+     "hold": false,
+     "reply": {
+      "records": [],
+      "cursor": "e1:3",
+      "more": false
+     },
+     "callAgain": false
+    },
+    {
+     "do": "call",
+     "phone": "phone",
+     "request": {
+      "since": "e1:2",
+      "records": []
+     },
+     "hold": false,
+     "reply": {
+      "records": [
+       {
+        "id": "a",
+        "type": "task",
+        "f": {
+         "title": {
+          "v": "By phone 2",
+          "t": "1766800000006-0000-cccccccc",
+          "b": "1766800000001-0000-aaaaaaaa"
+         },
+         "deadline": {
+          "v": "2026-12-28T18:00",
+          "t": "1766800000001-0000-aaaaaaaa",
+          "b": ""
+         }
+        }
+       }
+      ],
+      "cursor": "e1:3",
+      "more": false
+     },
+     "callAgain": false
+    }
+   ],
+   "must": {
+    "same": true,
+    "notes": {
+     "mac": {
+      "a": {
+       "title": {
+        "v": "By phone 1",
+        "t": "1766800000005-0000-bbbbbbbb"
+       }
+      }
+     },
+     "phone": {
+      "a": {
+       "title": {
+        "v": "By phone 1",
+        "t": "1766800000005-0000-bbbbbbbb"
+       }
+      }
+     },
+     "phone2": {}
+    }
+   },
+   "end": {
+    "mac": {
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "By phone 2",
+         "t": "1766800000006-0000-cccccccc",
+         "b": "1766800000001-0000-aaaaaaaa"
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {
+      "a": {
+       "title": {
+        "v": "By phone 1",
+        "t": "1766800000005-0000-bbbbbbbb"
+       }
+      }
+     }
+    },
+    "phone": {
+     "cursor": "e1:3",
+     "waiting": [],
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "By phone 2",
+         "t": "1766800000006-0000-cccccccc",
+         "b": "1766800000001-0000-aaaaaaaa"
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {
+      "a": {
+       "title": {
+        "v": "By phone 1",
+        "t": "1766800000005-0000-bbbbbbbb"
+       }
+      }
+     }
+    },
+    "phone2": {
+     "cursor": "e1:3",
+     "waiting": [],
+     "records": [
+      {
+       "id": "a",
+       "type": "task",
+       "f": {
+        "title": {
+         "v": "By phone 2",
+         "t": "1766800000006-0000-cccccccc",
+         "b": "1766800000001-0000-aaaaaaaa"
+        },
+        "deadline": {
+         "v": "2026-12-28T18:00",
+         "t": "1766800000001-0000-aaaaaaaa",
+         "b": ""
+        }
+       }
+      }
+     ],
+     "notes": {}
+    }
+   }
+  }
+ ],
+ "http": [
+  {
+   "why": "first call",
+   "method": "POST",
+   "path": "/v2/419b33179089304cff4c25ca9d357dac",
+   "body": "AAECAwQFBgcICQoLkCBVuM61IN71Jj4-zs6z6CEdBOJ86sRaY9beKRZ8MmFhuv54qzMAOGQRb98imVB-Tk498pojjkZsn-Moe-yV0NIBOvNtmxOsL1TVRLPux6zktcxbPFZTdX2H7HQYvV0",
+   "status": 200,
+   "replyAad": "res:r1",
+   "reply": {
+    "records": [],
+    "cursor": "e1:0",
+    "more": false
+   }
+  },
+  {
+   "why": "unknown space",
+   "method": "POST",
+   "path": "/v2/00000000000000000000000000000000",
+   "body": "AAECAwQFBgcICQoLkCBVuM61IN71Jj4-zs6z6CEdBOJ86sRaY9beKRZ8MmFhuv54qzMAOGQRb98imVB-Tk498pojjkZsn-Moe-yV0NIBOvNtmxOsL1TVRLPux6zktcxbPFZTdX2H7HQYvV0",
+   "status": 404,
+   "replyBody": ""
+  },
+  {
+   "why": "right space, wrong key",
+   "method": "POST",
+   "path": "/v2/419b33179089304cff4c25ca9d357dac",
+   "body": "AAAAAAAAAAAAAAAAVI51TNWJk2Kvg8ViSPAjQpkS182y1MRs0uOeO1aVcP6xjxTaODaJrBKFGWP5GIApBeM3br1nG9aNoEowQr78vLDqLXI88ds5ZobdR38vQzciy60zrSXnTlT6QOwhVG0",
+   "status": 404,
+   "replyBody": ""
+  },
+  {
+   "why": "garbage",
+   "method": "POST",
+   "path": "/v2/419b33179089304cff4c25ca9d357dac",
+   "body": "not a message",
+   "status": 404,
+   "replyBody": ""
+  },
+  {
+   "why": "empty",
+   "method": "POST",
+   "path": "/v2/419b33179089304cff4c25ca9d357dac",
+   "body": "",
+   "status": 404,
+   "replyBody": ""
+  },
+  {
+   "why": "opens, but is not a request",
+   "method": "POST",
+   "path": "/v2/419b33179089304cff4c25ca9d357dac",
+   "body": "AAAAAAAAAAAAAAAAvwHwoRWnDkrkJI1K55HRyr3U",
+   "status": 404,
+   "replyBody": ""
+  },
+  {
+   "why": "a reply sent as a request",
+   "method": "POST",
+   "path": "/v2/419b33179089304cff4c25ca9d357dac",
+   "body": "AAAAAAAAAAAAAAAAn35fes1TDIAR8EKj2ed0GkfqmJsUPQkfpq1clUgHlE6VD-U0cG-gGuwWkR1uzglLolxPpTrXKjXToOptYsWH_7irEtwghepyzggyyeoAnjz7PfyYM27UjOWWubL95RE",
+   "status": 404,
+   "replyBody": ""
+  },
+  {
+   "why": "GET",
+   "method": "GET",
+   "path": "/v2/419b33179089304cff4c25ca9d357dac",
+   "body": "",
+   "status": 404,
+   "replyBody": ""
+  },
+  {
+   "why": "another path",
+   "method": "GET",
+   "path": "/",
+   "body": "",
+   "status": 404,
+   "replyBody": ""
+  }
+ ]
+}
