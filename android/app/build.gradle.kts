@@ -1,6 +1,14 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+}
+
+// The release key stays outside the project. Without it the release build is left unsigned.
+val signingDir = file(System.getenv("GROVE_SIGNING_DIR") ?: "${System.getProperty("user.home")}/Grove-signing")
+val signing = Properties().apply {
+    signingDir.resolve("signing.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
 }
 
 android {
@@ -17,6 +25,17 @@ android {
         versionName = "1.1"
     }
 
+    if (!signing.isEmpty) {
+        signingConfigs {
+            create("release") {
+                storeFile = signingDir.resolve(signing.getProperty("storeFile"))
+                storePassword = signing.getProperty("storePassword")
+                keyAlias = signing.getProperty("keyAlias")
+                keyPassword = signing.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -24,6 +43,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
     }

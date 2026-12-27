@@ -1,10 +1,10 @@
 #!/bin/zsh
-# Builds dist/Grove.app and dist/Grove-mac.zip with Command Line Tools only. No Xcode needed.
+# Builds dist/Grove.app, dist/Grove.dmg and dist/Grove-mac.zip with Command Line Tools only. No Xcode needed.
 # The app is signed ad hoc: macOS blocks the first opening of a downloaded copy until System Settings, Privacy & Security, Open Anyway.
 set -euo pipefail
 ROOT="${0:A:h}"
 cd "$ROOT"
-VERSION="${GROVE_VERSION:-1.0.0}"
+VERSION="${GROVE_VERSION:-1.1.0}"
 source support/flags.sh
 
 # One app for Apple silicon and Intel. GROVE_ARCHS=arm64 builds faster while developing.
@@ -62,9 +62,16 @@ plutil -lint -s "$APP/Contents/Info.plist"
 codesign --force --options runtime --entitlements support/Grove.entitlements --sign - "$APP"
 codesign --verify --strict "$APP"
 ditto -c -k --keepParent "$APP" "$OUT/Grove-mac.zip"
+# The usual disk image: drag Grove onto Applications.
+mkdir "$OUT/image"
+ditto "$APP" "$OUT/image/Grove.app"
+ln -s /Applications "$OUT/image/Applications"
+hdiutil create -quiet -volname Grove -srcfolder "$OUT/image" -fs HFS+ -format UDZO "$OUT/Grove.dmg"
+rm -rf "$OUT/image"
 rm -rf "$ROOT/dist/Grove.app"
 mv "$APP" "$ROOT/dist/Grove.app"
 mv -f "$OUT/Grove-mac.zip" "$ROOT/dist/Grove-mac.zip"
+mv -f "$OUT/Grove.dmg" "$ROOT/dist/Grove.dmg"
 rmdir "$OUT"
 APP="$ROOT/dist/Grove.app"
 du -sh "$APP" | cut -f1
