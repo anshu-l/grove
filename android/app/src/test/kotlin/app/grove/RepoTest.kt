@@ -169,6 +169,12 @@ class RepoTest {
         repo.change { reopen(first) }
         assertEquals(setOf(first), openIds())
 
+        // Its place in the list is not an edit of the task.
+        done(first)
+        repo.apply(listOf(Edit(second, TASK, mapOf("order" to json(2048)))))
+        repo.change { reopen(first) }
+        assertEquals(setOf(first), openIds())
+
         done(first)
         assertEquals(setOf(second), openIds())
         repo.apply(listOf(Edit(second, TASK, mapOf("notes" to json("Leg day")))))

@@ -31,12 +31,12 @@ fun Snapshot.reopen(id: String): List<Edit> {
     if (later.any { it.done != null }) return listOf(undone)
     // The occurrence that completing it created goes away again, unless it has been worked on. There can be two, one of
     // them hidden, when two devices completed it on different days.
-    return listOf(undone) + later.filter { n -> n.untouched && steps(n.id).all { it.untouched } }
+    return listOf(undone) + later.filter { n -> n.untouched("order") && steps(n.id).all { it.untouched() } }
         .map { Edit(it.id, TASK, mapOf("deleted" to json(true))) }
 }
 
-/** Still as it was created from the occurrence before it. */
-private val Record.untouched get() = f.all { (name, x) -> name == "deleted" || x.b == x.t }
+/** Still as it was created from the occurrence before it. [but]: dragging another task can renumber this one. */
+private fun Record.untouched(but: String? = null) = f.all { (name, x) -> name == "deleted" || name == but || x.b == x.t }
 
 /**
  * What of [set] may count for the later occurrences of [task] as well. Taking away its last date is left out: a repeat
@@ -144,5 +144,5 @@ internal fun extraOccurrences(open: List<Record>): Set<String> = open
     .filter { ':' in it.id && it.series != null }
     .groupBy { it.series }.values
     .flatMap { group -> group.sortedBy { it.id }.dropLast(1) }
-    .filter { it.untouched }
+    .filter { it.untouched() }
     .mapTo(HashSet()) { it.id }
