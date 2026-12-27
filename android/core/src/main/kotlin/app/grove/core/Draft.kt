@@ -12,6 +12,7 @@ data class Draft(
     val high: Boolean = false,
     val list: String? = null,
     val repeat: Repeat? = null,
+    val color: TaskColor? = null,
     /** The time was not said clearly and is only a suggestion. */
     val guess: Boolean = false,
 )
@@ -40,6 +41,7 @@ fun Snapshot.add(drafts: List<Draft>, instant: Instant, defaultReminder: Int?): 
         d.deadline?.let { set["deadline"] = json(it) }
         d.duration?.let { set["duration"] = json(it) }
         if (d.high) set["prio"] = json(1)
+        d.color?.let { set["color"] = json(it.key) }
         listId?.let { set["list"] = json(it) }
         d.repeat?.let {
             set["repeat"] = it.toJson()

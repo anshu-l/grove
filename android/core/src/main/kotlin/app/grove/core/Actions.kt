@@ -98,6 +98,8 @@ fun nextOccurrence(task: Record, today: LocalDate): Triple<String, LocalDate, Ma
         if (v !is JsonNull) f[name] = Field(v, t, t)
     }
     for (name in COPIED) source(task, name)?.let { put(name, it.v, it.t) }
+    // Colour carries on, but it is never part of "only this one": it is always the task's own. The dragged place stays behind.
+    task.f["color"]?.let { put("color", it.v, it.t) }
     val moved = listOfNotNull(source(task, "start")?.t, source(task, "deadline")?.t).max()
     if (start != null) put("start", json(withDate(start, dateOf(start).plusDays(shift))), moved)
     if (deadline != null) put("deadline", json(withDate(deadline, dateOf(deadline).plusDays(shift))), moved)

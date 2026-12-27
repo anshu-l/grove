@@ -114,7 +114,7 @@ fun Snapshot.search(text: String): List<Record> {
     }.sortedWith(compareBy<Record> { it.done != null }.then(byDay))
 }
 
-data class WidgetRow(val id: String, val title: String, val time: String, val overdue: Boolean)
+data class WidgetRow(val id: String, val title: String, val time: String, val overdue: Boolean, val color: TaskColor? = null)
 data class WidgetView(val heading: String, val rows: List<WidgetRow>, val more: Int)
 
 /** Deadlines only, nearest first. Lists hidden from widgets are left out. */

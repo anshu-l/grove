@@ -20,7 +20,7 @@ data class Parsed(
     val repeat: Repeat? = null,
     val spans: List<Span> = emptyList(),
 ) {
-    fun draft() = Draft(title, start, deadline, duration, high, list, repeat, spans.any { it.guess })
+    fun draft() = Draft(title, start, deadline, duration, high, list, repeat, null, spans.any { it.guess })
 }
 
 /** [ignore]: ranges whose words stay in the title, because the person removed what was understood there. */

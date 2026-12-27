@@ -139,6 +139,42 @@ class FixtureTest {
         report.done(100)
     }
 
+    @Test
+    fun deadlines() {
+        val f = fixture("deadlines")
+        val now = f["now"].at()
+        fun ids(rows: List<Record>) = rows.map { it.id }
+        for (c in f["lists"].items) {
+            val rows = snapshot(c["tasks"]).deadlines()
+            report.check(c["why"], c["list"].items.map { it.text }, ids(rows))
+            c["buckets"]?.let { b -> for (t in rows) report.check("${c["why"]}: ${t.id}", b[t.id].text, bucket(t, now).name.lowercase()) }
+            for (by in listOf(DueFilter.Today, DueFilter.Tomorrow, DueFilter.Week)) c[by.name.lowercase()]?.let {
+                report.check("${c["why"]}: $by", it.items.map { x -> x.text }, ids(rows.filter(by, now)))
+            }
+        }
+        for (c in f["moves"].items) {
+            val snap = snapshot(c["tasks"])
+            val edits = snap.drag(c["visible"].items.map { it.text!! }, c["id"].text!!, c["to"].number)
+            report.check(c["why"], c["write"], JsonObject(edits.associate { it.id to it.set.getValue("order") }))
+            val after = snap.records + edits.associate { e -> e.id to snap.records.getValue(e.id).let { it.copy(f = it.f + e.set.mapValues { (_, v) -> Field(v, T0) }) } }
+            report.check(c["why"], c["after"].items.map { it.text }, ids(Snapshot(after).deadlines()))
+        }
+        for (c in f["history"].items) {
+            val done = snapshot(c["tasks"]).completed(c["tz"].zone())
+            report.check(c["why"], c["completed"], JsonArray(done.map { JsonArray(listOf(json(it.task.id), json("${it.day}"), it.onTime?.let(::json) ?: JsonNull)) }))
+            val y = heatmap(done, c["year"].number, c["now"].at().toLocalDate())
+            report.check(c["why"], c["expect"], JsonObject(mapOf(
+                "days" to JsonObject(y.days.entries.associate { (d, n) -> "$d" to json(n) }), "months" to JsonArray(y.months.map { json(it) }),
+                "total" to json(y.total), "onTime" to json(y.onTime), "late" to json(y.late), "streak" to json(y.streak), "best" to json(y.best),
+            )))
+        }
+        for (l in f["levels"].items) report.check(l, l.items[1].number, level(l.items[0].number))
+        val next = nextOccurrence(f["carry"]["task"].record, LocalDate.parse(f["carry"]["today"].text))!!.third
+        report.check("carry", f["carry"]["expectColor"].text, next["color"]?.v.text)
+        report.check("carry", false, "order" in next)
+        report.done(35)
+    }
+
     private fun Parsed.plain() = JsonObject(
         buildMap {
             put("title", json(title))
