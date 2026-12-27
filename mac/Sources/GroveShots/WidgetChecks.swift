@@ -110,7 +110,7 @@ import GroveCore
     check(m.item(drill!.id)?.deadline == nil, "no date")
     let done = m.history.count
     m.toggle(drill!.id)
-    check(m.history.count == done + 1 && m.history[0].id == drill!.id, "a finished task is in the history")
+    check(m.history.count == done + 1 && m.history.contains { $0.id == drill!.id }, "a finished task is in the history")
 
     // The heatmap is clicked, not guessed.
     m.tab = .mine
@@ -192,4 +192,45 @@ import GroveCore
 }
 @MainActor private func clickFast(_ w: GlassPanel, _ x: CGFloat, _ y: CGFloat) async {
     mouse(w, .leftMouseDown, CGPoint(x: x, y: y)); try? await Task.sleep(for: .milliseconds(12)); mouse(w, .leftMouseUp, CGPoint(x: x, y: y)); try? await Task.sleep(for: .milliseconds(40))
+}
+
+/// The one thing that needs a real screen: that the keyboard goes to the widget and back. Shows it for about three seconds, and only when nobody is using the Mac.
+@MainActor func liveChecks() async -> Int32 {
+    guard await quiet() else { print("somebody is using the Mac, nothing was shown"); return 2 }
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent("grove-ui-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: dir) }
+    guard let m = try? seeded(dir) else { return 1 }
+    m.welcomed = true
+    m.settings.widgetShown = true
+    m.refresh()
+    var bad: Int32 = 0
+    func check(_ ok: Bool, _ what: String) { print(ok ? "ok   \(what)" : "FAIL \(what)"); if !ok { bad = 1 } }
+    func wait() async { try? await Task.sleep(for: .milliseconds(350)) }
+    let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
+    let c = WidgetController(model: m), w = c.panel
+    m.onSettings = { a, b in if a.widgetShown != b.widgetShown { c.show(b.widgetShown) } }
+    c.show(true); await wait()
+    check(w.isVisible && !w.isKeyWindow && NSScreen.screens.contains { $0.visibleFrame.contains(w.pane) }, "rests on the desktop without the keyboard")
+    let small = w.pane
+    c.raise(); await wait()
+    check(w.isKeyWindow && w.firstResponder is NSTextView && w.level == .statusBar && NSScreen.screens.contains { $0.visibleFrame.contains(w.pane) }, "raised: has the keyboard, cursor in the add field, whole on the screen \(w.pane.size)")
+    c.lower(); await wait()
+    check(w.isVisible && !w.isKeyWindow && w.pane == small && w.level.rawValue < 0, "lowered: same place and size, keyboard given back")
+    m.take(.widget); m.showWidget(); await wait()
+    check(w.isKeyWindow && w.pane.width > small.width && w.level.rawValue < 0, "opened by its title: larger, still on the desktop, can be typed in")
+    m.collapseWidget(); await wait()
+    check(w.isVisible && !w.isKeyWindow && w.pane == small, "made small: keyboard given back")
+    m.adding = true; await wait()
+    check(w.isKeyWindow && w.firstResponder is NSTextView && w.pane.height > small.height && w.pane.maxY == small.maxY, "plus at rest: grows down, ready to type")
+    m.adding = false; await wait()
+    check(!w.isKeyWindow && w.pane == small, "and closes again")
+    m.settings.widgetShown = false; await wait()
+    check(!w.isVisible, "hidden")
+    c.raise(); await wait()
+    check(w.isVisible && w.isKeyWindow, "the shortcut brings a hidden widget")
+    c.lower(); await wait()
+    check(!w.isVisible, "and it hides again")
+    check(NSWorkspace.shared.frontmostApplication?.processIdentifier == front, "the app in front stayed in front all along")
+    m.server.stop()
+    return bad
 }

@@ -140,7 +140,7 @@ public final class PanelController: NSObject, NSWindowDelegate {
 
     public func windowDidResignKey(_ n: Notification) {
         // Stay for file dialogs, permission questions while speaking, and the pairing code.
-        if NSApp.modalWindow != nil || model.route == .voice || model.offered != nil || fixed { return }
+        if NSApp.modalWindow != nil || (model.stage == .panel && model.route == .voice) || model.offered != nil || fixed { return }
         close()
     }
 

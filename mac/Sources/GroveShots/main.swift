@@ -267,9 +267,17 @@ var patience = 540
     }
 }
 
+/// For sync tests while the app is closed: `--store <folder> [title]` adds a task as the Mac would, then lists what is there.
+@MainActor func store() {
+    let a = CommandLine.arguments.dropFirst(2)
+    guard let dir = a.first, let s = try? Store(folder: URL(fileURLWithPath: dir)) else { return print("no store") }
+    if a.count > 1 { _ = s.edit { $0.set("mac-\(UUID().uuidString.prefix(8))", "task", ["title": .string(a.dropFirst().joined(separator: " ")), "created": .string(Instant.text(Date()))]) } }
+    print(s.items.map { ($0.done == nil ? "open " : "done ") + $0.title }.sorted().joined(separator: "\n"))
+}
+
 MainActor.assumeIsolated {
     let app = NSApplication.shared
     app.setActivationPolicy(.accessory)
-    Task { @MainActor in if CommandLine.arguments.dropFirst().first == "--check" { exit(await uiChecks()) }; await run(); exit(0) }
+    Task { @MainActor in if CommandLine.arguments.dropFirst().first == "--check" { exit(await uiChecks()) }; if CommandLine.arguments.dropFirst().first == "--store" { store(); exit(0) }; if CommandLine.arguments.dropFirst().first == "--live" { exit(await liveChecks()) }; await run(); exit(0) }
     app.run()
 }
