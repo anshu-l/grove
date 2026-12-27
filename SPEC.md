@@ -48,7 +48,7 @@ Spacing 4 8 12 16 20 24 32. Corners: control 10, card 16, widget 22, sheet 24, a
 **Widget**: heading "Due today" or "Deadlines", microphone, rows sorted by deadline: overdue first with date, then nearest. Times shown are deadlines only. Compact 5 rows, large 7 with weekday for later days. Ellipsis on titles, never on times. Tick works on Mac and on the large Android widget; the compact Android widget opens the app. Heading opens the full list. Hide a list from widgets (list setting). Offline or stale: one small word, no dashboard.
 **Reminders**: anchored to start or deadline, and the wording says which ("10 min before start"). Actions Done, Snooze 10 min. Completing or changing time cancels stale alerts. The phone alerts by default; Mac alerts are a setting (default on when not paired). Quiet hours setting, default off.
 **Settings**: Sync (pair, status, unpair, erase), Reminders, Voice language, Widget, Appearance, Export / Import JSON.
-Keyboard on Mac: global shortcut opens the panel with the capture field focused (default option+shift+space, changeable; macOS already uses ctrl+opt+space for typing languages), arrows, space = tick, return = open, cmd+Z, esc. VoiceOver and TalkBack labels everywhere.
+Keyboard on Mac: global shortcut opens the panel with the capture field focused (default option+G, changeable; see section 8), arrows, space = tick, return = open, cmd+Z, esc. VoiceOver and TalkBack labels everywhere.
 
 First run on both: one screen, one sentence, straight into Today. No sample tasks added to the real list. Permissions are asked only when first needed.
 
