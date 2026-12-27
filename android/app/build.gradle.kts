@@ -36,13 +36,16 @@ android {
         }
     }
 
+    // -PnoShrink keeps the release build unoptimised: larger, and the same code as the debug build.
+    val shrink = !project.hasProperty("noShrink")
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
         }
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            isMinifyEnabled = shrink
+            isShrinkResources = shrink
             signingConfig = signingConfigs.findByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
