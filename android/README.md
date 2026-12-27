@@ -22,15 +22,23 @@ Needs JDK 17 and an Android SDK with `platforms;android-37.1` and `build-tools;3
     ./gradlew :app:assembleDebug         # app/build/outputs/apk/debug
     crosstest/run.sh <empty folder> [Grove.app]   # this app's sync against the real Mac app, on a Mac with Swift
 
-`dist/Grove.apk` is signed with the debug key of the Mac that built it, which is fine for trying it out: allow "install unknown apps" for the app you open it with. An update only installs over a build with the same key.
+The debug build (`app.grove.tasks.debug`) is for development. Releases are the separate app `app.grove.tasks`.
 
-### Before sharing it widely
+## Releases
 
-Make your own release key once, keep it and its password safe and out of this folder, and sign every release with it. Whoever loses the key can never update the app again.
+`../scripts/release.sh` builds both installers into `../release/`. It signs the Android app with the key described in
+`~/Grove-signing/signing.properties` (or the folder named by `GROVE_SIGNING_DIR`):
 
-    keytool -genkeypair -v -keystore ~/grove-release.jks -alias grove -keyalg RSA -keysize 4096 -validity 10000
-    ./gradlew :app:assembleRelease
-    $ANDROID_HOME/build-tools/36.0.0/apksigner sign --ks ~/grove-release.jks --out Grove.apk app/build/outputs/apk/release/app-release-unsigned.apk
+    storeFile=grove-release.jks
+    storePassword=...
+    keyAlias=grove
+    keyPassword=...
+
+To make a key for your own builds:
+
+    keytool -genkeypair -keystore ~/Grove-signing/grove-release.jks -alias grove -keyalg RSA -keysize 4096 -validity 10000
+
+Keep the key and password private, backed up and out of the project. An update installs only over a build signed with the same key.
 
 ## When storage goes wrong
 

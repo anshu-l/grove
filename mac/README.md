@@ -6,7 +6,7 @@ Needs macOS 14 or later, on Apple silicon or Intel.
 
 ## Install
 
-1. Unzip `Grove-mac.zip` and move `Grove.app` to Applications.
+1. Open `Grove.dmg` and drag `Grove.app` onto Applications.
 2. Open it. This copy is not signed with a paid Apple Developer account, so macOS blocks it the first time.
 3. Open **System Settings, Privacy & Security**, scroll down to the message about Grove and click **Open Anyway**. You do this once per download.
 
@@ -86,7 +86,7 @@ To remove Grove: unpair in Settings, quit, delete the app and that folder.
 Needs the Command Line Tools (`xcode-select --install`). Xcode is not needed, and nothing is downloaded.
 
 ```sh
-./build.sh                    # dist/Grove.app and dist/Grove-mac.zip, both processor types
+./build.sh                    # dist/Grove.app, Grove.dmg and Grove-mac.zip, both processor types
 GROVE_ARCHS=arm64 ./build.sh  # one type, faster
 ./check.sh                    # rules, storage, encryption and sync, against ../core/fixtures (needs node)
 .build/debug/GroveShots --check          # keyboard and pages; first: source support/flags.sh, swift build --product GroveShots

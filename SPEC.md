@@ -1,12 +1,8 @@
-# Grove: build spec
+# Grove: how it behaves
 
 One personal task list on a Mac and an Android phone. Glance at the next deadlines, say several tasks at once, trust what either device shows. Free for anyone to install: nothing here may assume one particular person, phone or account.
 
-This merges two sources: `../Grove-design-brief.pdf` (structure, voice, glass, data rules) and `../todo-prototype.html` (Next task, free-time gaps, overdue row, chips, undo). Where they differ, this file wins.
-
-Spec version 3.
-
-**`core/fixtures/README.md` wins over sections 4 to 6 where they differ.** Testing found gaps in this file; the main corrections: a stricter conflict rule (no false notes); copied steps of a repeating task keep their own step id; copies keep their source stamps; doubles of a repeat are hidden, never deleted; a start-only task from an earlier day shows as "planned for 25 Dec", not as overdue; `hello` is the phone's device id; never pair from an opened link without asking; send records only to an address that has already proved it is the Mac; erasing tasks on the Mac also makes a new secret; one full exchange a day.
+**`core/fixtures/README.md` wins over sections 4 to 6 where they differ.** The main corrections: a stricter conflict rule (no false notes); copied steps of a repeating task keep their own step id; copies keep their source stamps; doubles of a repeat are hidden, never deleted; a start-only task from an earlier day shows as "planned for 25 Dec", not as overdue; `hello` is the phone's device id; never pair from an opened link without asking; send records only to an address that has already proved it is the Mac; erasing tasks on the Mac also makes a new secret; one full exchange a day.
 The Bonjour service name is "Grove" plus random characters, never the computer's or owner's name. The id lets someone on the same public Wi-Fi recognise that the same Mac is there, but not read anything: accepted for v1, documented.
 
 ## 1. Decisions
@@ -17,7 +13,7 @@ The Bonjour service name is "Grove" plus random characters, never the computer's
 | Mac desktop widget | Our own borderless window at desktop level, not WidgetKit | WidgetKit does not let an app choose its glass, and needs Xcode. Ours blurs the real wallpaper live and can tick, scroll and listen |
 | Android | Native Kotlin, Compose, home-screen widgets, SQLite. minSdk 26 | Widget quality, alarms and offline work |
 | Chrome side panel | Not in v1. Menu bar panel + global shortcut do the job in every app | Fewer surfaces. `core/` stays plain JS so a panel can be added |
-| Sync | Direct between the devices on the same Wi-Fi, encrypted. Pair by QR code. No server, no account | Owner's choice. Nothing to host, no cost, tasks never leave the two devices |
+| Sync | Direct between the devices on the same Wi-Fi, encrypted. Pair by QR code. No server, no account | Nothing to host, no cost, tasks never leave the two devices |
 | Not paired | App is fully usable on one device | Sync is never a gate |
 | Fonts | System font on each platform | Looks native, scales with accessibility settings |
 
@@ -29,7 +25,7 @@ Tokens (light / dark): background `F6F5F0`/`111714`, surface `FFFFFF`/`1C2521`, 
 Spacing 4 8 12 16 20 24 32. Corners: control 10, card 16, widget 22, sheet 24, always continuous. Text contrast at least 4.5:1. Targets 28 pt Mac, 48 dp Android.
 
 **Glass** (Mac widget, Mac panel, Android widgets only; app pages are solid):
-- The brief's mockups look cheap because of the diagonal streak, thick white bevel, milky wash and halo at the corners. Do none of these.
+- No diagonal streak, thick white bevel, milky wash or halo at the corners: they make glass look cheap.
 - Order: live blur of what is behind; one even tint (light: white about 55%, dark: `0F1714` about 50%), raised until text passes 4.5:1 on any wallpaper; one 0.5 pt inner hairline, slightly brighter along the top edge; one soft wide low-opacity shadow. Nothing else.
 - Depth comes from restraint: ink text is solid, secondary text is muted, rows have no dividers in widgets.
 - Reduce Transparency / Increase Contrast on: solid surface, visible border.
@@ -48,7 +44,7 @@ Spacing 4 8 12 16 20 24 32. Corners: control 10, card 16, widget 22, sheet 24, a
 **Widget**: heading "Due today" or "Deadlines", microphone, rows sorted by deadline: overdue first with date, then nearest. Times shown are deadlines only. Compact 5 rows, large 7 with weekday for later days. Ellipsis on titles, never on times. Tick works on Mac and on the large Android widget; the compact Android widget opens the app. Heading opens the full list. Hide a list from widgets (list setting). Offline or stale: one small word, no dashboard.
 **Reminders**: anchored to start or deadline, and the wording says which ("10 min before start"). Actions Done, Snooze 10 min. Completing or changing time cancels stale alerts. The phone alerts by default; Mac alerts are a setting (default on when not paired). Quiet hours setting, default off.
 **Settings**: Sync (pair, status, unpair, erase), Reminders, Voice language, Widget, Appearance, Export / Import JSON.
-Keyboard on Mac: global shortcut opens the panel with the capture field focused (default option+G, changeable; see section 8), arrows, space = tick, return = open, cmd+Z, esc. VoiceOver and TalkBack labels everywhere.
+Keyboard on Mac: global shortcut opens the panel with the capture field focused (default option+G, changeable; see section 7), arrows, space = tick, return = open, cmd+Z, esc. VoiceOver and TalkBack labels everywhere.
 
 First run on both: one screen, one sentence, straight into Today. No sample tasks added to the real list. Permissions are asked only when first needed.
 
@@ -72,7 +68,7 @@ HLC string, compared as text: 13-digit ms, `-`, 4 hex counter, `-`, 8 hex device
 
 ## 5. Sync (changed: same Wi-Fi only, no server)
 
-The owner chose direct sync between the two devices on the same network. There is no relay, cloud or account. **Changes made while apart are kept on each device; the moment both are on the same Wi-Fi they exchange them by themselves and both widgets redraw. Nobody presses a button.**
+Sync is direct between the two devices on the same network. There is no relay, cloud or account. **Changes made while apart are kept on each device; the moment both are on the same Wi-Fi they exchange them by themselves and both widgets redraw. Nobody presses a button.**
 
 **Roles**: the Mac app listens; phones connect to it. Several phones may pair with one Mac.
 **Secret**: 32 random bytes `S` made on the Mac, moved by QR code. HKDF-SHA256, empty salt: `grove/space` (16 bytes, hex: space id), `grove/enc` (32: AES-256-GCM key).
@@ -106,17 +102,9 @@ Secrets live in the Keychain / Android Keystore-wrapped storage; excluded from e
 - A time with no date that has passed today means tomorrow. Nothing understood: the whole text is the title.
 - split: commas, "and", "then", "aur", "phir", full stops, but only where both sides look like tasks, so "buy milk and eggs" stays one. A date said once carries on to later tasks with a time and no date.
 
-## 7. Rules for everyone working on this
+## 7. The widget (version 4)
 
-- Own only your folder. Do not edit this file: report disagreements.
-- Write nothing outside your folder and the scratchpad. Never redirect output to other paths such as `/tmp/x`. Delete only what you created. Stop only processes you started.
-- No publishing, deploying, pushing, account creation, purchases, or accepting licences. No changes to system settings or privacy permissions.
-- No names, emails or keys in code. 8 GB Mac: one heavy build at a time, limited workers.
-- Test for real; report what was not tested. Keep code small and plain; few dependencies.
-
-## 8. Widget-first update (version 4)
-
-Asked for by the user from a hand sketch. It adds to the sections above; where they disagree, this wins. **Everything already there stays**, including the menu bar panel and its look.
+It adds to the sections above; where they disagree, this wins. **Everything already there stays**, including the menu bar panel and its look.
 Data rules: `core/fixtures/deadlines.json` and its README section (colour, order, filters, history, heatmap).
 
 ### Mac: the widget is the main way to use Grove
